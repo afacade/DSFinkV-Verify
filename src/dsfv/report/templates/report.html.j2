@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ L.report_title }} — {{ header.name }}</title>
+<style>
+  :root { --red:#c62828; --yellow:#b26a00; --yellow-bg:#fff4d6; --green:#2e7d32; --grey:#757575;
+          --ink:#1f2328; --muted:#5b636b; --line:#d8dde3; --bg:#f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.5 "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:#fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
+  h2 { font-size: 18px; margin: 34px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg); font-weight: 600; }
+  .meta th { width: 230px; background: none; font-weight: 600; color: var(--muted); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; word-break: break-all; }
+  .verdict { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 8px; border: 2px solid; margin-top: 8px; }
+  .verdict .big { font-size: 20px; font-weight: 700; }
+  .v-red { border-color: var(--red); background: #fdecea; } .v-yellow { border-color: var(--yellow); background: var(--yellow-bg); }
+  .v-green { border-color: var(--green); background: #e8f5e9; } .v-grey { border-color: var(--grey); background: var(--bg); }
+  .dot { display:inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; }
+  .d-red { background: var(--red); } .d-yellow { background: #f2a900; } .d-green { background: var(--green); } .d-grey { background: #bdbdbd; }
+  .areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+  .area { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .area b { display: block; margin-bottom: 4px; }
+  .area small { color: var(--muted); }
+  .kf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kf div { background: var(--bg); border-radius: 8px; padding: 10px; }
+  .kf span { display: block; color: var(--muted); font-size: 12px; }
+  .kf strong { font-size: 16px; }
+  .issue { border: 1px solid var(--line); border-left: 6px solid var(--grey); border-radius: 6px; padding: 12px 14px; margin: 12px 0; page-break-inside: avoid; }
+  .issue.r-H { border-left-color: var(--red); } .issue.r-M { border-left-color: #f2a900; } .issue.r-L, .issue.r-- { border-left-color: var(--green); }
+  .issue h3 { margin: 0 0 6px; font-size: 15px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; margin-right: 6px; background: var(--bg); border: 1px solid var(--line); }
+  .b-E { color: #fff; background: var(--red); border-color: var(--red); } .b-W { color: #3d2c00; background: #ffe08a; border-color: #f2c94c; }
+  .b-I { color: #0b3d6b; background: #e3f0fb; border-color: #b6d4f0; }
+  .issue dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; margin: 8px 0 0; }
+  .issue dt { color: var(--muted); } .issue dd { margin: 0; }
+  .ex { margin: 0; padding-left: 18px; } .ex li { margin: 2px 0; } .ex .loc { color: var(--muted); font-size: 12px; }
+  .st-E { color: var(--red); font-weight: 700; } .st-W { color: var(--yellow); font-weight: 700; } .st-ok { color: var(--green); } .st-none { color: var(--grey); }
+  .closings td, .closings th { padding: 3px 6px; font-size: 13px; }
+  .closings .c { text-align: center; }
+  .note { color: var(--muted); font-size: 12px; }
+  .disclaimer { border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; border-radius: 6px; }
+  .dashlink { margin: -8px 0 18px; } .dashlink a { color: #1757ac; font-weight: 600; text-decoration: none; }
+  @media print { .dashlink { display: none; } }
+  footer { margin-top: 30px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 800px) { .areas { grid-template-columns: repeat(2, 1fr); } .kf { grid-template-columns: repeat(2, 1fr); } .issue dl { grid-template-columns: 1fr; } }
+  @media print { main { padding: 0; } h2 { page-break-after: avoid; } .closings tr { page-break-inside: avoid; } body { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{ L.report_title }}</h1>
+  <p class="sub">{{ L.subtitle }}</p>
+  {% if dashboard_href is defined and dashboard_href %}<p class="dashlink"><a href="{{ dashboard_href }}">{{ L.dash.open_dashboard }} →</a></p>{% endif %}
+
+  <table class="meta">
+    <tr><th>{{ L.business }}</th><td><strong>{{ header.name }}</strong></td></tr>
+    {% if header.address %}<tr><th>{{ L.address }}</th><td>{{ header.address }}</td></tr>{% endif %}
+    {% if header.tax_ids %}<tr><th>{{ L.tax_ids }}</th><td>{{ header.tax_ids }}</td></tr>{% endif %}
+    <tr><th>{{ L.registers }}</th><td>{{ header.registers }}</td></tr>
+    {% if header.tses %}<tr><th>{{ L.tses }}</th><td class="mono">{{ header.tses }}</td></tr>{% endif %}
+    <tr><th>{{ L.period }}</th><td>{{ header.period }}</td></tr>
+    <tr><th>{{ L.data }}</th><td>{{ header.counts }}</td></tr>
+    <tr><th>{{ L.dsfinvk_version }}</th><td>{{ header.version }}</td></tr>
+    <tr><th>{{ L.profile }}</th><td>{{ header.profile }} · {{ L.online }}: {{ header.online }}</td></tr>
+    <tr><th>{{ L.generated }}</th><td>{{ header.generated }} · {{ L.run_time }}: {{ header.duration }}</td></tr>
+  </table>
+
+  <h2>{{ L.verdict }}</h2>
+  <div class="verdict v-{{ overall }}">
+    <span class="dot d-{{ overall }}" style="width:28px;height:28px"></span>
+    <div><div class="big">{{ overall_label }}</div><div>{{ overall_text }}</div></div>
+  </div>
+  <div class="areas">
+    {% for a in areas %}
+    <div class="area"><b><span class="dot d-{{ a.light }}"></span>{{ a.label }}</b>
+      <div>{{ a.light_text }}</div>
+      {% if a.light != "grey" %}<small>{{ L.sev.E }}: {{ a.errors }} · {{ L.sev.W }}: {{ a.warnings }}</small>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>{{ L.key_figures }}</h2>
+  <div class="kf">
+    {% for label, value in key_figures %}<div><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}
+  </div>
+
+  <h2>{{ L.top_issues }}</h2>
+  {% if not groups %}<p>{{ L.no_issues }}</p>{% endif %}
+  {% for g in groups %}
+  <section class="issue r-{{ g.risk }}">
+    <h3><span class="badge b-{{ g.sev }}">{{ g.sev_label }}</span><span class="badge">{{ g.code }}</span>{{ g.title }}{% if g.field %} — {{ g.field }}{% endif %}</h3>
+    <dl>
+      <dt>{{ L.col_count }}</dt><dd><strong>{{ g.count_text }}</strong>{% if g.n_closings %} · {{ L.col_closings }}: {{ g.n_closings }}{% if g.dates %} ({{ g.dates }}){% endif %}{% endif %}{% if g.file %} · {{ g.file }}{% endif %}</dd>
+      <dt>{{ L.col_risk }}</dt><dd>{{ g.risk_label }}</dd>
+      {% if g.cause %}<dt>{{ L.col_cause }}</dt><dd><strong>{{ g.cause }}</strong></dd>{% endif %}
+      {% if g.scope %}<dt>{{ L.col_scope }}</dt><dd>{{ g.scope_text }}</dd>{% endif %}
+      <dt>{{ L.col_meaning }}</dt><dd>{{ g.meaning }}</dd>
+      <dt>{{ L.col_action }}</dt><dd>{{ g.action }}</dd>
+      <dt>{{ L.col_owner }}</dt><dd>{{ g.owner }}</dd>
+      {% if g.examples %}<dt>{{ L.col_example }}</dt><dd><ul class="ex">
+        {% for e in g.examples %}<li>{{ e.message }}{% if e.location %} <span class="loc">({{ e.location }})</span>{% endif %}</li>{% endfor %}
+        {% if g.more %}<li class="loc">{{ L.more_examples.replace("{n}", g.more|string) }}</li>{% endif %}
+      </ul>{% if g.not_listed %}<span class="note">{{ L.not_listed.replace("{n}", g.not_listed|string) }}</span>{% endif %}</dd>{% endif %}
+    </dl>
+  </section>
+  {% endfor %}
+
+  <h2>{{ L.not_checked }}</h2>
+  {% if not not_checked and not skipped_areas %}<p>{{ L.not_checked_none }}</p>{% endif %}
+  {% if skipped_areas %}<p>{{ L.profile }}: {{ header.profile }} — {{ skipped_areas|join(", ") }}: {{ L.lights.grey|lower }}.</p>{% endif %}
+  {% for g in not_checked %}
+  <section class="issue r--">
+    <h3><span class="badge b-{{ g.sev }}">{{ g.sev_label }}</span><span class="badge">{{ g.code }}</span>{{ g.title }}</h3>
+    <dl>
+      {% if g.examples %}<dt>{{ L.col_message }}</dt><dd>{{ g.examples[0].message }}</dd>{% endif %}
+      <dt>{{ L.col_meaning }}</dt><dd>{{ g.meaning }}</dd>
+      <dt>{{ L.col_action }}</dt><dd>{{ g.action }}</dd>
+    </dl>
+  </section>
+  {% endfor %}
+
+  {% if tses or certs %}
+  <h2>{{ L.tse_section }}</h2>
+  {% if tses %}
+  <table>
+    <tr><th>{{ L.tse_serial }}</th><th>{{ L.tse_algo }}</th><th class="num">{{ L.tse_closings }}</th><th class="num">{{ L.tse_valid }}</th><th class="num">{{ L.tse_invalid }}</th><th class="num">{{ L.tse_skipped }}</th><th>{{ L.tse_causes }}</th></tr>
+    {% for t in tses %}
+    <tr><td class="mono">{{ t.serial }}</td><td>{{ t.algo }}</td><td class="num">{{ t.closings }}</td><td class="num">{{ t.ok }}</td><td class="num">{{ t.fail }}</td><td class="num">{{ t.not_checked }}</td><td>{{ t.causes }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% if certs %}
+  <table style="margin-top:12px">
+    <tr><th>{{ L.tse_serial }}</th><th>{{ L.cert_subject }}</th><th>{{ L.cert_valid }}</th><th class="num">{{ L.cert_chain }}</th><th>{{ L.col_status }}</th></tr>
+    {% for c in certs %}
+    <tr><td class="mono">{{ c.serial[:16] }}…</td><td class="mono">{{ c.subject }}</td><td>{{ c.valid }}</td><td class="num">{{ c.chain }}</td><td>{{ c.status }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% endif %}
+
+  <h2>{{ L.closings }}</h2>
+  <p class="note">{{ L.closings_note }}</p>
+  <table class="closings">
+    <tr><th>{{ L.col_date }}</th><th>Z_NR</th>{% if multi_register %}<th>Z_KASSE_ID</th>{% endif %}<th class="num">{{ L.col_receipts }}</th><th class="num">{{ L.col_revenue }}</th><th class="num">{{ L.col_cash }}</th>
+      {% for a in areas %}<th class="c" title="{{ a.label }}">{{ a.label }}</th>{% endfor %}<th class="num">{{ L.col_issues }}</th></tr>
+    {% for c in closings %}
+    <tr><td>{{ c.date }}</td><td>{{ c.z_nr }}</td>{% if multi_register %}<td>{{ c.kasse }}</td>{% endif %}<td class="num">{{ c.receipts_text }}</td><td class="num">{{ c.revenue_text }}</td><td class="num">{{ c.cash_text }}</td>
+      {% for a in areas %}<td class="c st-{{ c.status[a.area] }}">{{ c.symbols[a.area] }}</td>{% endfor %}<td class="num">{{ c.issues or "" }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>{{ L.appendix }}</h2>
+  <p>{{ L.method }}</p>
+  <p class="disclaimer">{{ L.disclaimer }}</p>
+  <table class="meta">
+    <tr><th>{{ L.tool }}</th><td>{{ header.tool }}</td></tr>
+    <tr><th>{{ L.input_hash }}</th><td class="mono">{{ header.sha256 }}</td></tr>
+  </table>
+  <footer>{{ header.tool }} · {{ header.generated }}</footer>
+</main>
+</body>
+</html>

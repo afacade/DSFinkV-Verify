@@ -1,0 +1,341 @@
+# DSFinV-K field rules (versions 2.x).
+# Sources: team workbook DSFinV-K_V_2_3.xlsx (docs/dictionary) and the DSFinV-K 2.4 text.
+#
+# Per field:
+#   type: str | int | num | date | datetime | tsetime | flag
+#   max:  max characters (str)          dec: max decimal places (num)
+#   req:  mandatory (conservative list: only fields the spec clearly requires,
+#         or that the checks cannot work without; see docs/algorithm/02)
+#   enum: name of a list in enums.yaml  re: name of a pattern below
+#   enc:  base64 | hex                  printable: ASN.1 PrintableString without "/" (since 2.3)
+# Field order = default column order (used only when an export has no index.xml).
+# Unknown lengths / decimals are left out on purpose: no check rather than a wrong check.
+
+key_fields: [Z_KASSE_ID, Z_ERSTELLUNG, Z_NR]
+
+aliases:                       # old name -> current name
+  TSE_TA_VORGANGSDATEN: TSE_VORGANGSDATEN
+
+patterns:
+  country: '^[A-Z]{3}$'
+  currency: '^[A-Z]{3}$'
+  ustid: '^[A-Z]{2}[0-9A-Za-z+*.]{2,13}$'
+
+files:
+  cashpointclosing.csv:
+    table: Stamm_Abschluss
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      Z_BUCHUNGSTAG: {type: date, max: 25}
+      TAXONOMIE_VERSION: {type: str, max: 10}
+      Z_START_ID: {type: str, max: 40}
+      Z_ENDE_ID: {type: str, max: 40}
+      NAME: {type: str, max: 60, req: true}
+      STRASSE: {type: str, max: 60}
+      PLZ: {type: str, max: 10}
+      ORT: {type: str, max: 62}
+      LAND: {type: str, max: 3, re: country}
+      STNR: {type: str, max: 20}
+      USTID: {type: str, max: 15, re: ustid}
+      Z_SE_ZAHLUNGEN: {type: num, req: true}
+      Z_SE_BARZAHLUNGEN: {type: num, req: true}
+    one_of_required: [[STNR, USTID]]
+
+  location.csv:
+    table: Stamm_Orte
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      LOC_NAME: {type: str, max: 60}
+      LOC_STRASSE: {type: str, max: 60}
+      LOC_PLZ: {type: str, max: 10}
+      LOC_ORT: {type: str, max: 62}
+      LOC_LAND: {type: str, max: 3, re: country}
+      LOC_USTID: {type: str, max: 15, re: ustid}
+
+  cashregister.csv:
+    table: Stamm_Kassen
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      KASSE_BRAND: {type: str, max: 50}
+      KASSE_MODELL: {type: str, max: 50}
+      KASSE_SERIENNR: {type: str, max: 70, req: true, printable: true}
+      KASSE_SW_BRAND: {type: str, max: 50}
+      KASSE_SW_VERSION: {type: str, max: 50}
+      KASSE_BASISWAEH_CODE: {type: str, max: 3, req: true, re: currency}
+      KEINE_UST_ZUORDNUNG: {type: flag, max: 1}
+
+  slaves.csv:
+    table: Stamm_Terminals
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      TERMINAL_ID: {type: str, max: 50, req: true}
+      TERMINAL_BRAND: {type: str, max: 50}
+      TERMINAL_MODELL: {type: str, max: 50}
+      TERMINAL_SERIENNR: {type: str, max: 70}
+      TERMINAL_SW_BRAND: {type: str, max: 50}
+      TERMINAL_SW_VERSION: {type: str, max: 50}
+
+  pa.csv:
+    table: Stamm_Agenturen
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      AGENTUR_ID: {type: int, req: true}
+      AGENTUR_NAME: {type: str, max: 60}
+      AGENTUR_STRASSE: {type: str, max: 60}
+      AGENTUR_PLZ: {type: str, max: 10}
+      AGENTUR_ORT: {type: str, max: 62}
+      AGENTUR_LAND: {type: str, max: 3, re: country}
+      AGENTUR_STNR: {type: str, max: 20}
+      AGENTUR_USTID: {type: str, max: 15, re: ustid}
+    one_of_required: [[AGENTUR_STNR, AGENTUR_USTID]]
+
+  vat.csv:
+    table: Stamm_USt
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      UST_SCHLUESSEL: {type: int, req: true}
+      UST_SATZ: {type: num, req: true}
+      UST_BESCHR: {type: str, max: 55}
+
+  tse.csv:
+    table: Stamm_TSE
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      TSE_ID: {type: int, req: true}
+      TSE_SERIAL: {type: str, max: 68, req: true, enc: hex}
+      TSE_SIG_ALGO: {type: str, max: 21, req: true, enum: TSE_SIG_ALGO}
+      TSE_ZEITFORMAT: {type: str, max: 31, req: true, enum: TSE_ZEITFORMAT}
+      TSE_PD_ENCODING: {type: str, max: 5, enum: TSE_PD_ENCODING}
+      TSE_PUBLIC_KEY: {type: str, max: 512, req: true, enc: base64}
+      TSE_ZERTIFIKAT_I: {type: str, max: 1000}
+      TSE_ZERTIFIKAT_II: {type: str, max: 1000}
+      # TSE_ZERTIFIKAT_III, _IV, ... are accepted dynamically (same rules as _II)
+
+  businesscases.csv:
+    table: Z_GV_Typ
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      GV_TYP: {type: str, max: 30, req: true, enum: GV_TYP}
+      GV_NAME: {type: str, max: 40}
+      AGENTUR_ID: {type: int}
+      UST_SCHLUESSEL: {type: int, req: true}
+      Z_UMS_BRUTTO: {type: num, dec: 5, req: true}
+      Z_UMS_NETTO: {type: num, dec: 5}
+      Z_UST: {type: num, dec: 5}
+
+  payment.csv:
+    table: Z_Zahlart
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      ZAHLART_TYP: {type: str, max: 25, req: true, enum: ZAHLART_TYP}
+      ZAHLART_NAME: {type: str, max: 60}
+      Z_ZAHLART_BETRAG: {type: num, dec: 2, req: true}
+
+  cash_per_currency.csv:
+    table: Z_Waehrungen
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      ZAHLART_WAEH: {type: str, max: 3, req: true, re: currency}
+      ZAHLART_BETRAG_WAEH: {type: num, dec: 2, req: true}
+
+  transactions.csv:
+    table: Bonkopf
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      BON_NR: {type: int, req: true}
+      BON_TYP: {type: str, max: 30, req: true, enum: BON_TYP}
+      BON_NAME: {type: str, max: 60}
+      TERMINAL_ID: {type: str, max: 50}
+      BON_STORNO: {type: flag, max: 1, req: true}
+      BON_START: {type: datetime, max: 30}
+      BON_ENDE: {type: datetime, max: 30, req: true}
+      BEDIENER_ID: {type: str, max: 50}
+      BEDIENER_NAME: {type: str, max: 50}
+      UMS_BRUTTO: {type: num, dec: 5, req: true}
+      KUNDE_NAME: {type: str, max: 50}
+      KUNDE_ID: {type: str, max: 50}
+      KUNDE_TYP: {type: str, max: 50}
+      KUNDE_STRASSE: {type: str, max: 60}
+      KUNDE_PLZ: {type: str, max: 10}
+      KUNDE_ORT: {type: str, max: 62}
+      KUNDE_LAND: {type: str, max: 3, re: country}
+      KUNDE_USTID: {type: str, max: 15, re: ustid}
+      BON_NOTIZ: {type: str, max: 255}
+    conditional:
+      - {field: BON_NAME, required_if: {BON_TYP: [AVSonstige]}}
+
+  transactions_vat.csv:
+    table: Bonkopf_USt
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      UST_SCHLUESSEL: {type: int, req: true}
+      BON_BRUTTO: {type: num, dec: 5, req: true}
+      BON_NETTO: {type: num, dec: 5}
+      BON_UST: {type: num, dec: 5}
+
+  allocation_groups.csv:
+    table: Bonkopf_AbrKreis
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      ABRECHNUNGSKREIS: {type: str, max: 50}
+
+  datapayment.csv:
+    table: Bonkopf_Zahlarten
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      ZAHLART_TYP: {type: str, max: 25, req: true, enum: ZAHLART_TYP}
+      ZAHLART_NAME: {type: str, max: 60}
+      ZAHLWAEH_CODE: {type: str, max: 3, re: currency}
+      ZAHLWAEH_BETRAG: {type: num, dec: 2}
+      BASISWAEH_BETRAG: {type: num, dec: 2, req: true}
+    conditional:
+      - {field: ZAHLWAEH_BETRAG, required_if_foreign_currency: ZAHLWAEH_CODE}
+
+  references.csv:
+    table: Bon_Referenzen
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      POS_ZEILE: {type: str}
+      REF_TYP: {type: str, max: 20, req: true, enum: REF_TYP}
+      REF_NAME: {type: str, max: 40}
+      REF_DATUM: {type: datetime, max: 30}
+      REF_Z_KASSE_ID: {type: str, max: 50}
+      REF_Z_NR: {type: int}
+      REF_BON_ID: {type: str, max: 40, req: true}
+    conditional:
+      - {field: REF_DATUM, required_if: {REF_TYP: [Transaktion]}, forbidden_unless: {REF_TYP: [Transaktion]}}
+      - {field: REF_Z_KASSE_ID, required_if: {REF_TYP: [Transaktion]}, forbidden_unless: {REF_TYP: [Transaktion]}}
+      - {field: REF_Z_NR, required_if: {REF_TYP: [Transaktion]}, forbidden_unless: {REF_TYP: [Transaktion]}}
+      - {field: REF_NAME, required_if: {REF_TYP: [ExterneSonstige]}}
+
+  transactions_tse.csv:
+    table: TSE_Transaktionen
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      TSE_ID: {type: int, req: true}
+      TSE_TANR: {type: int, req: true}
+      TSE_TA_START: {type: tsetime, max: 30}
+      TSE_TA_ENDE: {type: tsetime, max: 30}
+      TSE_TA_VORGANGSART: {type: str, max: 30}
+      TSE_TA_SIGZ: {type: int}
+      TSE_TA_SIG: {type: str, max: 512, enc: base64}
+      TSE_TA_FEHLER: {type: str, max: 200}
+      TSE_VORGANGSDATEN: {type: str, no_outer_spaces: true}
+    conditional:
+      - {field: TSE_TA_ENDE, required_unless_filled: TSE_TA_FEHLER}
+      - {field: TSE_TA_VORGANGSART, required_unless_filled: TSE_TA_FEHLER}
+      - {field: TSE_TA_SIGZ, required_unless_filled: TSE_TA_FEHLER}
+      - {field: TSE_TA_SIG, required_unless_filled: TSE_TA_FEHLER}
+
+  lines.csv:
+    table: Bonpos
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      POS_ZEILE: {type: str}
+      GUTSCHEIN_NR: {type: str, max: 50}
+      ARTIKELTEXT: {type: str, max: 255}
+      POS_TERMINAL_ID: {type: str, max: 50}
+      GV_TYP: {type: str, max: 30, req: true, enum: GV_TYP}
+      GV_NAME: {type: str, max: 40}
+      INHAUS: {type: flag, max: 1}
+      P_STORNO: {type: flag, max: 1}
+      AGENTUR_ID: {type: int}
+      ART_NR: {type: str, max: 50}
+      GTIN: {type: str, max: 50}
+      WARENGR_ID: {type: str, max: 40}
+      WARENGR: {type: str, max: 50}
+      MENGE: {type: num, dec: 3, req: true}
+      FAKTOR: {type: num, dec: 3}
+      EINHEIT: {type: str, max: 50}
+      STK_BR: {type: num, dec: 5, req: true}
+
+  lines_vat.csv:
+    table: Bonpos_USt
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      POS_ZEILE: {type: str}
+      UST_SCHLUESSEL: {type: int, req: true}
+      POS_BRUTTO: {type: num, dec: 5}
+      POS_NETTO: {type: num, dec: 5}
+      POS_UST: {type: num, dec: 5}
+    one_of_required: [[POS_BRUTTO, POS_NETTO]]
+
+  itemamounts.csv:
+    table: Bonpos_Preisfindung
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      POS_ZEILE: {type: str}
+      TYP: {type: str, max: 20, req: true, enum: PF_TYP}
+      UST_SCHLUESSEL: {type: int, req: true}
+      PF_BRUTTO: {type: num, dec: 5}
+      PF_NETTO: {type: num, dec: 5}
+      PF_UST: {type: num, dec: 5}
+    one_of_required: [[PF_BRUTTO, PF_NETTO]]
+
+  subitems.csv:
+    table: Bonpos_Zusatzinfo
+    fields:
+      Z_KASSE_ID: {type: str, max: 50}
+      Z_ERSTELLUNG: {type: datetime}
+      Z_NR: {type: int}
+      BON_ID: {type: str, max: 40}
+      POS_ZEILE: {type: str}
+      ZI_ART_NR: {type: str, max: 50}
+      ZI_GTIN: {type: str, max: 50}
+      ZI_NAME: {type: str, max: 60}
+      ZI_WARENGR_ID: {type: str, max: 40}
+      ZI_WARENGR: {type: str, max: 50}
+      ZI_MENGE: {type: num, dec: 3}
+      ZI_FAKTOR: {type: num, dec: 3}
+      ZI_EINHEIT: {type: str, max: 50}
+      ZI_UST_SCHLUESSEL: {type: int}
+      ZI_BASISPREIS_BRUTTO: {type: num, dec: 5}
+      ZI_BASISPREIS_NETTO: {type: num, dec: 5}
+      ZI_BASISPREIS_UST: {type: num, dec: 5}

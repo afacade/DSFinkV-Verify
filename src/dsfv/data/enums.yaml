@@ -1,0 +1,18 @@
+# Allowed values. Source: DSFinV-K 2.4 text (Anhang B, C, D, E) and the 2.3 workbook.
+BON_TYP: [Beleg, AVRechnung, AVTransfer, AVBestellung, AVTraining, AVBelegstorno, AVBelegabbruch, AVSachbezug, AVSonstige]
+GV_TYP: [Umsatz, Pfand, PfandRueckzahlung, Rabatt, Aufschlag, ZuschussEcht, ZuschussUnecht, TrinkgeldAG, TrinkgeldAN,
+         EinzweckgutscheinKauf, EinzweckgutscheinEinloesung, MehrzweckgutscheinKauf, MehrzweckgutscheinEinloesung,
+         Forderungsentstehung, Forderungsaufloesung, Anzahlungseinstellung, Anzahlungsaufloesung, Anfangsbestand,
+         Privatentnahme, Privateinlage, Geldtransit, Lohnzahlung, Einzahlung, Auszahlung, DifferenzSollIst]
+ZAHLART_TYP: [Bar, Unbar, Keine, ECKarte, Kreditkarte, ElZahlungsdienstleister, Guthabenkarte]
+TSE_SIG_ALGO: [ecdsa-plain-SHA224, ecdsa-plain-SHA256, ecdsa-plain-SHA384, ecdsa-plain-SHA512,
+               ecdsa-plain-SHA3-224, ecdsa-plain-SHA3-256, ecdsa-plain-SHA3-384, ecdsa-plain-SHA3-512,
+               ecsdsa-plain-SHA224, ecsdsa-plain-SHA256, ecsdsa-plain-SHA384, ecsdsa-plain-SHA512,
+               ecsdsa-plain-SHA3-224, ecsdsa-plain-SHA3-256, ecsdsa-plain-SHA3-384, ecsdsa-plain-SHA3-512]
+TSE_ZEITFORMAT: [unixTime, utcTime, utcTimeWithSeconds, generalizedTime, generalizedTimeWithMilliseconds]
+TSE_PD_ENCODING: [UTF-8, ASCII]
+PF_TYP: [base_amount, Grundpreis, discount, Rabatt, extra_amount, Zuschlag]
+REF_TYP: [ExterneRechnung, ExternerLieferschein, Transaktion, ExterneSonstige]
+PROCESS_TYPE: [Kassenbeleg-V1, Bestellung-V1, SonstigerVorgang]
+# Vorgangstyp inside Kassenbeleg-V1 processData (Anhang I; AVBelegstorno is not allowed with a TSE)
+KASSENBELEG_TYP: [Beleg, AVTransfer, AVBestellung, AVTraining, AVBelegabbruch, AVSachbezug, AVSonstige, AVRechnung]

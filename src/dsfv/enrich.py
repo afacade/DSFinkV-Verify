@@ -1,0 +1,109 @@
+"""Adds to every finding what the auditor needs to act on it:
+
+- found / expected: the value in the export and what it should be (language-neutral; may be term tokens),
+- when: the receipt's date-time (BON_ENDE as exported, else BON_START, else the TSE end time),
+- the line number of the businesscases row for 518.
+
+Findings that already carry found / expected (set where they are raised) are left as they are.
+"""
+from __future__ import annotations
+
+_FIELD_CODES = {113, 114, 1114, 115, 1115, 1113, 116, 117, 118, 119, 1119, 120, 123, 1100, 1120, 1122, 107, 109}
+
+
+def _expected_for_field(code, p):
+    return {
+        113: "@exp_not_empty", 107: "@exp_empty", 109: "@exp_unique", 116: "@exp_enum",
+        117: "@exp_key_format", 118: "@exp_iso_date", 123: "@exp_number", 1100: "@exp_iso_date",
+        114: f"@exp_max_len|{p[1]}" if len(p) > 1 else None, 1114: f"@exp_max_len|{p[1]}" if len(p) > 1 else None,
+        115: f"@exp_decimals|{p[1]}" if len(p) > 1 else None, 1115: f"@exp_decimals|{p[1]}" if len(p) > 1 else None,
+        1113: f"@exp_decimals|{p[1]}" if len(p) > 1 else None,
+        119: p[1] if len(p) > 1 else None, 1119: p[1] if len(p) > 1 else None, 120: p[1] if len(p) > 1 else None,
+    }.get(code)
+
+
+def _found_for_field(code, p):
+    if code in (114, 1114, 115, 1115, 1113):
+        return p[2] if len(p) > 2 else None          # actual length / decimals
+    if code in (119, 1119, 120):
+        return p[2] if len(p) > 2 else None
+    if code in (113, 107):
+        return None
+    return p[1] if len(p) > 1 else None
+
+
+def _receipt_time(tx):
+    r = tx.rec
+    for ts in (getattr(r, "BON_ENDE", None), getattr(r, "BON_START", None)):
+        if ts is not None:
+            return ts.raw
+    for t in tx.tse:
+        te = getattr(t, "TSE_TA_ENDE", None)
+        if te is not None:
+            return te.raw
+    return None
+
+
+def enrich(findings, closings, tables) -> None:
+    by_key = {c.key: c for c in closings}
+
+    for f in findings.items:
+        code, p = f.code, [str(x) for x in f.params]
+        c = by_key.get(f.closing) if f.closing else None
+        if f.when is None and c is not None and f.bon_id is not None:
+            tx = c.txs.get(f.bon_id)
+            if tx is not None:
+                f.when = _receipt_time(tx)
+        if code == 518 and f.line is None and c is not None and p:
+            lines = [b.lineno for b in c.bcases if str(b.UST_SCHLUESSEL) == p[0]]
+            if lines:
+                f.line = lines[0]
+        if f.found is not None or f.expected is not None:
+            continue
+        # file and field are never changed here: they are part of the report's group key
+        if code in _FIELD_CODES:
+            f.found, f.expected = _found_for_field(code, p), _expected_for_field(code, p)
+        elif code == 528:
+            f.found, f.expected = "@no_tse_row", "@exp_tse_row"
+        elif code == 529:
+            f.found, f.expected = "@no_reference", "@exp_reference"
+        elif code == 524:
+            f.found, f.expected = p[1] if len(p) > 1 else None, "@exp_tse_id"
+        elif code == 1307:
+            f.found = p[1] if len(p) > 1 else None
+        elif code in (502, 503, 519, 520):
+            f.found, f.expected = p[1], p[0]
+        elif code == 504:
+            f.found, f.expected = p[2], p[1]
+        elif code == 505:
+            f.found, f.expected = p[1], p[2]
+        elif code == 506:
+            f.found, f.expected = p[3], p[2]
+        elif code == 507:
+            f.found, f.expected = p[2], p[3]
+        elif code == 509:
+            f.found, f.expected = p[3], p[2]
+        elif code == 501:
+            f.found, f.expected = p[2], p[3]
+        elif code == 518:
+            f.found, f.expected = p[2], p[1]
+        elif code == 522:
+            f.found, f.expected = p[2], p[1]
+        elif code == 121:
+            f.found, f.expected = p[1] if len(p) > 1 else None, "@exp_header"
+        elif code == 9009:
+            f.found, f.expected = (p[1] + "…") if len(p) > 1 else None, "@exp_key_format"
+
+
+# column shown as "Field" where the finding itself names none
+DEFAULT_FIELD = {
+    502: "Z_SE_BARZAHLUNGEN", 503: "Z_SE_ZAHLUNGEN", 504: "UMS_BRUTTO", 505: "BASISWAEH_BETRAG",
+    506: "STK_BR", 507: "POS_BRUTTO", 509: "BON_BRUTTO", 501: "Z_UMS_BRUTTO", 518: "Z_UMS_BRUTTO",
+    519: "Z_ZAHLART_BETRAG", 520: "Z_ZAHLART_BETRAG", 522: "ZAHLART_BETRAG_WAEH", 523: "ZAHLART_BETRAG_WAEH",
+    524: "TSE_ID", 528: "transactions_tse.csv", 529: "BON_STORNO", 1307: "TSE_TA_FEHLER", 9009: "TSE_PUBLIC_KEY",
+    517: "TSE_TA_SIG",
+}
+
+
+def display_field(code, field):
+    return field or DEFAULT_FIELD.get(code, "")

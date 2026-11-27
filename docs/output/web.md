@@ -1,0 +1,83 @@
+# Browser app (`dsfv serve`) — built in dsfv 0.3.0, 27 Nov 2026
+
+The checker with a page in the browser: upload a zip or a folder, see what was uploaded, and read the
+dashboard and the findings workbook on the page. Option 1 of the browser plan: **each person runs it on their
+own PC**, for the owner and the team. A shared server (option 2) is not built.
+
+## Decisions
+| Question | Decision |
+|---|---|
+| Where it runs | on the user's own PC, started by double-clicking *DSFinV-K Check* (Windows) or `dsfv serve` |
+| Who can open it | only that PC: binds 127.0.0.1 |
+| History | none. Checks are listed only while the server runs; closing the window deletes uploads and results. To see a check again, run it again |
+| Languages | vi (default) and en, switch in the header; reports are rendered in both |
+| Dependencies | none new: stdlib `http.server` (ThreadingHTTPServer), Jinja2 for the page, vanilla JS (no build step) |
+
+## Screens
+1. **Upload** — drop zone for a `.zip` / `.tar` or a folder, plus *Choose zip file* / *Choose folder*
+   (`webkitdirectory`; drag and drop of folders reads entries with `webkitGetAsEntry`). Before anything is sent the
+   page shows what was selected: ZIP or folder, name, number of files, size. Options: business name for the
+   reports (optional), check profile (full / lenient / quick). Privacy note.
+2. **Check** — the uploaded zip or folder stays on top (name, kind, files, size, name, profile, state). Below it
+   *Exports found (n)*: each export with where it came from ("the upload itself" or "inside <zip>"), files, size,
+   and live progress (reading, checks, signatures n / total, reports), then its verdict, period, closings,
+   receipts, errors, warnings and time. Archives that were not used are listed with the reason (9511).
+3. **Results**, per export (tabs when there are several):
+   - **Dashboard** — the same page as `dashboard_*.html`, in an iframe sized to its content (served with its own CSP: no network). *Open the
+     full report* opens the HTML report in a new tab.
+   - **Findings** — the Excel workbook on the page. Sheet list on the left (Summary, one sheet per code with
+     severity dot and row count, Closings, TSE & certificates, Run info). Table sheets use a virtual-scroll grid:
+     sort by column, filter per column, search across the sheet (accent-insensitive: "loi" finds "lỗi"), row
+     count, *Clear filters*, click a row for all its fields. In the summary, a code opens its sheet.
+   - **Downloads** — every file per language (Excel, HTML report, dashboard, summary CSV, findings CSV) plus
+     `result.json`, or *All files (zip)*. Same files as the command line writes.
+4. **Checks in this session** — header menu with every check since the server started; delete removes its files.
+
+Routing is in the URL hash (`#/job/<id>/<export>/<tab>/<sheet>`), so back / forward and reload work while the
+server runs.
+
+## One workbook definition
+`report/sheets.py: build_sheets(view)` returns the workbook as data (sheets → tables → columns + typed cells:
+text, int, money, sev, status, code, auto). The XLSX writer lays it out with xlsxwriter; the browser grid gets the
+same JSON. The XLSX output was compared cell by cell, format by format and width by width with the 0.2.2 writer
+(Bless Bite 2022, vi and en: no difference). `tests/test_sheets.py` checks every code sheet of the XLSX against
+`build_sheets`.
+
+## Server (`src/dsfv/web/server.py`)
+- One job per upload. Upload = `POST /api/jobs` (kind, label, profile, name) → one `PUT /api/jobs/<id>/files?path=`
+  per file (streamed to disk, folder paths kept) → `POST /api/jobs/<id>/start`.
+- A single worker thread runs jobs one after the other: `discover()` (algorithm/01 §1, zips inside the zip) →
+  `run_check()` per export with a progress callback → `render_all()` for vi and en, all formats. The upload
+  folder is deleted as soon as the check is done.
+- Read API: `GET /api/jobs`, `/api/jobs/<id>`, `…/exports/<n>/sheets` (list + summary), `…/sheets/<sheet id>`,
+  `…/dashboard`, `…/report`, `…/files/<name>`, `…/zip`; `DELETE /api/jobs/<id>`.
+- View model and sheets are built once per export and language and cached in memory.
+
+### Security
+| Risk | Guard |
+|---|---|
+| Other computers | listens on 127.0.0.1 only |
+| DNS rebinding (a web page pointing its own host name at 127.0.0.1) | `Host` must be `127.0.0.1:<port>` or `localhost:<port>`, else 403 |
+| Other web pages sending requests (CSRF) | random token per start (`secrets.token_urlsafe`). POST / PUT / DELETE need it in the `X-DSFV-Token` header, which a foreign page cannot send without a CORS preflight that is never allowed. Read-only GETs (downloads, iframe) may carry it as `?t=` |
+| Upload paths (`../`, drive letters, control characters) | `safe_rel()` drops `.`, `..`, empty parts, replaces `<>:"|?*` and control characters, max 12 levels; the final path must lie inside the job's folder |
+| Size | 20 000 files and 8 GB per upload (413); inner archives: algorithm/01 limits (2 GB, ratio 200) |
+| Script in the export data | the page builds DOM with `textContent` only (no `innerHTML`); CSP `default-src 'self'`, `frame-ancestors 'none'`, `form-action 'none'`; reports and dashboard served with their own CSP (no network, `frame-ancestors 'self'`) |
+| Data left behind | everything lives under one temp folder `dsfv-web-*`, deleted when the server stops: Ctrl+C, Ctrl+Break, SIGTERM, and on Windows closing the console window, logging off or shutting down (a console control handler deletes the folder before Windows ends the process; not yet tried on a Windows PC). Left-overs older than 6 h (process killed) are removed at the next start |
+| Caching | `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
+
+## Windows
+`DSFinV-K Check.bat`: double-click → `tools/start_web.ps1` → `python -m dsfv serve` in a console window
+("close this window to stop") and the default browser opens. Dragging an export onto the shortcut still runs
+the quick check without the browser (`tools/run_check.ps1`, reports in `Reports/`). If port 8765 is busy, a
+free port is used and printed.
+
+## Tests
+- `tests/test_web.py` — over real HTTP: host check, token rules (header vs. `?t=`), bad requests return 4xx,
+  upload paths stay inside the job folder, zip-of-zips flow (2 exports, sheets, dashboard, report, file and zip
+  download, delete), folder upload flow (one PUT per file), nothing found → job failed with the bilingual message.
+- Browser (Playwright, not in the suite): upload, progress, dashboard, findings summary, code sheet, search,
+  row details, Excel download, language switch, second export, checks menu, folder upload; no JS errors.
+
+## Open
+- Option 2 (one shared server for the team, with login and history) — not planned until asked.
+- Uploading a very large folder file by file is slower than uploading the same folder as one zip.

@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.3.0 — 27 Nov 2026
+- **Browser app** `dsfv serve` (Windows: double-click *DSFinV-K Check*): upload a zip or a folder (button or drag
+  and drop), see what was uploaded and every export found in it with live progress, then per export a
+  **Dashboard**, **Findings** (the Excel workbook on the page: summary, one sheet per code, closings, TSE, run
+  info; sort, per-column filters, accent-insensitive search, row details) and **Downloads** (all files in vi and
+  en, or one zip). VI / EN switch. Runs on 127.0.0.1 only, per-start token, nothing kept after it stops.
+- **Zips inside a zip** (e.g. Google Drive downloads): every export in the input is found one level deep and
+  checked separately, in the CLI and the browser. New codes **9908** (info: exports found inside archives) and
+  **9511** (warning: archive not used — nested too deep, password protected, too large, corrupt). When nothing is
+  found, the message lists the folders looked in and the archives not used.
+- CLI `check` with several exports: one sub-folder per export in `--out`, `[i/n]` lines, exit code = worst.
+- `report/sheets.py`: the findings workbook as data; the XLSX writer and the browser both use it (XLSX output
+  unchanged cell for cell).
+- A `.tar` whose last member is a zip is now read as a tar (it was taken for a zip, hiding its other members).
+- Windows: *DSFinV-K Check* opens the browser app; dragging an export onto it still runs the quick check
+  without the browser. New `tools/start_web.ps1`; README in vi / en updated.
+- Progress callbacks from the engine (stages, signatures done / total).
+- `dsfv serve` deletes its temp folder on Ctrl+C, SIGTERM and, on Windows, when the console window is closed.
+- Tests: `test_exports.py`, `test_sheets.py`, `test_web.py`.
+
+## 0.2.2 — 25 Nov 2026
+- **Dashboard**: every run with HTML output now also writes `dashboard_<name>_<period>_<lang>.html` (vi and en):
+  traffic lights, key figures, "could not be checked", top issues merged per code and cause, calendar of
+  closings, receipts without a valid TSE signature per month (invalid vs. no TSE data), revenue per closing day,
+  who needs to act, collapsible table of all closings. Self-contained (inline SVG), light and dark mode, printable.
+- The report links to the dashboard and the dashboard to the report.
+- `report/model.py`: groups carry `cause_key` (the language-neutral cause) next to the translated cause text.
+- `ui.yaml`: new `dash:` section in en and vi.
+- Tests: `tests/test_dashboard.py`.
+- No change to the checks, the engine or `result.json`.
+
+## 0.2.1
+- Baseline imported from the released wheel `dsfv-0.2.1-py3-none-any.whl` (`DSFinV-K Check 0.2.1`).

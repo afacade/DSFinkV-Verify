@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSFinV-K Check</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/new"><span class="logo" aria-hidden="true">✓</span>DSFinV-K Check <span class="ver">{{ version }}</span></a>
+  <nav class="topnav">
+    <a class="btn ghost" id="nav-new" href="#/new"></a>
+    <div class="menu" id="checks-menu">
+      <button class="btn ghost" id="checks-btn" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu-panel" id="checks-panel" hidden></div>
+    </div>
+    <div class="seg" id="lang-switch" role="group" aria-label="Language">
+      {% for l in langs %}<button data-lang="{{ l }}">{{ l | upper }}</button>{% endfor %}
+    </div>
+  </nav>
+</header>
+<div class="banner" id="banner" hidden></div>
+<main id="view"></main>
+<script>window.DSFV = {token: {{ token | tojson }}, version: {{ version | tojson }}, lang: {{ lang | tojson }}, strings: {{ strings | tojson }}};</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+"""Dashboard: rendered from the report's view model, both languages, every profile."""
+import copy
+import json
+import re
+
+import pytest
+
+from dsfv import i18n
+from dsfv.engine import run_check
+from dsfv.report import build_view, render_all
+from dsfv.report import dashboard
+from dsfv.synth import generate
+
+
+@pytest.fixture(scope="module")
+def result(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("export")
+    generate(str(folder), days=40, receipts_per_day=6, seed=3)
+    return run_check(str(folder), profile="full", log=lambda *_: None)
+
+
+def _render(result, lang, href="report.html"):
+    return dashboard.render(build_view(result, lang), report_href=href)
+
+
+def test_ui_keys_match_between_languages():
+    assert set(i18n.ui("en")["dash"]) == set(i18n.ui("vi")["dash"])
+    for lang in i18n.LANGS:
+        d = i18n.ui(lang)["dash"]
+        assert len(d["months"]) == 12 and len(d["weekdays"]) == 7
+
+
+@pytest.mark.parametrize("lang", i18n.LANGS)
+def test_clean_export(result, lang):
+    html = _render(result, lang)
+    D = i18n.ui(lang)["dash"]
+    assert html.startswith("<!DOCTYPE html>")
+    assert 'href="report.html"' in html
+    assert D["cal_title"] in html and D["rev_title"] in html
+    assert D["sig_all_ok"].split("{n}")[0] in html          # all signatures valid → ✓ line, no chart
+    assert 'class="seg-' not in html
+    assert not re.search(r"\{[a-z_]+\}", html)              # no unfilled placeholders
+    assert "http://" not in html and "https://" not in html  # self-contained
+
+
+def test_lights_match_report(result):
+    view = build_view(result, "en")
+    html = dashboard.render(view)
+    for a in view["areas"]:
+        assert f'class="light {a["light"]}"' in html
+    assert f'class="light big {view["overall"]}"' in html
+
+
+def test_missing_tse_data_shows_unsigned_chart(result):
+    r = copy.deepcopy(result)
+    for c in r["closings"]:
+        c["signatures_valid"] = c["signatures_invalid"] = 0
+    r["stats"]["signatures_valid"] = r["stats"]["signatures_checked"] = 0
+    html = _render(r, "vi")
+    assert 'class="seg-mis"' in html and 'class="seg-inv"' not in html
+    assert i18n.ui("vi")["dash"]["sig_missing"] in html
+
+
+def test_invalid_signatures_stack(result):
+    r = copy.deepcopy(result)
+    c = r["closings"][0]
+    c["signatures_invalid"], c["signatures_valid"] = 2, c["receipts"] - 2
+    html = _render(r, "en")
+    assert 'class="seg-inv"' in html
+
+
+def test_quick_profile_greys_signatures(result):
+    r = copy.deepcopy(result)
+    r["run"]["profile"] = "quick"
+    html = _render(r, "en")
+    D = i18n.ui("en")["dash"]
+    assert D["sig_title"] not in html
+    assert 'class="light grey"' in html
+    assert D["nc_profile"].split("{area}")[1].strip() in html
+
+
+def test_empty_result_renders():
+    r = {"schema": "dsfv-result/1", "run": {"profile": "full"}, "stats": {}, "closings": [], "findings": [],
+         "groups": []}
+    html = dashboard.render(build_view(r, "en"))
+    assert "<svg" not in html
+
+
+def test_render_all_links_report_and_dashboard(result, tmp_path):
+    written = render_all(result, str(tmp_path), langs=["vi"], formats=["html"])
+    names = sorted(p.split("/")[-1].split("\\")[-1] for p in written)
+    dash = [n for n in names if n.startswith("dashboard_")]
+    rep = [n for n in names if n.startswith("report_")]
+    assert len(dash) == 1 and len(rep) == 1
+    assert dash[0] in (tmp_path / rep[0]).read_text(encoding="utf-8")
+    assert rep[0] in (tmp_path / dash[0]).read_text(encoding="utf-8")
+
+
+def test_result_json_roundtrip(result):
+    """dsfv render works from the JSON file, not only from the in-memory result."""
+    r = json.loads(json.dumps(result))
+    assert _render(r, "en") == _render(result, "en")

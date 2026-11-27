@@ -1,0 +1,234 @@
+"""Local web app (dsfv serve): guards, upload handling and the job flow, over real HTTP on 127.0.0.1."""
+import http.client
+import io
+import json
+import os
+import threading
+import time
+import zipfile
+
+import pytest
+
+from dsfv.synth import generate
+from dsfv.web.server import make_server, safe_rel
+
+
+@pytest.fixture(scope="module")
+def export_dir(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("export")
+    generate(str(folder), days=4, receipts_per_day=3, seed=21)
+    return str(folder)
+
+
+@pytest.fixture(scope="module")
+def server(tmp_path_factory):
+    app, httpd, url = make_server(0, workdir=str(tmp_path_factory.mktemp("work")), jobs=1)
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    yield app, httpd.server_address[1]
+    httpd.shutdown()
+    httpd.server_close()
+    app.close()
+
+
+class Client:
+    def __init__(self, port, token, host=None):
+        self.port, self.token = port, token
+        self.host = host or f"127.0.0.1:{port}"
+
+    def req(self, method, path, body=None, token=True, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Host": self.host}
+        if token:
+            h["X-DSFV-Token"] = self.token
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode()
+            h["Content-Type"] = "application/json"
+        if body is not None:
+            h["Content-Length"] = str(len(body))
+        h.update(headers or {})
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        data = r.read()
+        c.close()
+        return r.status, dict(r.getheaders()), data
+
+    def json(self, method, path, body=None, **kw):
+        st, hd, data = self.req(method, path, body, **kw)
+        return st, (json.loads(data) if data and hd.get("Content-Type", "").startswith("application/json") else data)
+
+
+@pytest.fixture(scope="module")
+def client(server):
+    app, port = server
+    return Client(port, app.token)
+
+
+def _wait(client, jid, timeout=120):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        st, job = client.json("GET", f"/api/jobs/{jid}")
+        assert st == 200
+        if job["state"] in ("done", "failed"):
+            return job
+        time.sleep(0.2)
+    raise AssertionError("job did not finish")
+
+
+def _zip(folder, prefix=""):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for n in sorted(os.listdir(folder)):
+            z.write(os.path.join(folder, n), prefix + n)
+    return buf.getvalue()
+
+
+# ------------------------------------------------------------------------------------------------- guards
+def test_safe_rel():
+    assert safe_rel("a/b/c.csv") == "a/b/c.csv"
+    assert safe_rel("../../etc/passwd") == "etc/passwd"
+    assert safe_rel("C:\\Users\\x\\..\\y.zip") == "C_/Users/x/y.zip"
+    assert safe_rel("/abs/./p") == "abs/p"
+    assert safe_rel("a\x00b") == "a_b"
+    with pytest.raises(ValueError):
+        safe_rel("../..")
+
+
+def test_index_page(client):
+    st, hd, body = client.req("GET", "/", token=False)
+    assert st == 200 and b"window.DSFV" in body
+    assert client.token.encode() in body
+    assert "frame-ancestors 'none'" in hd["Content-Security-Policy"]
+    assert hd["Cache-Control"] == "no-store"
+
+
+def test_static_files(client):
+    for name in ("app.js", "app.css"):
+        st, hd, body = client.req("GET", f"/static/{name}", token=False)
+        assert st == 200 and body
+    st, _, _ = client.req("GET", "/static/../server.py", token=False)
+    assert st == 404
+
+
+def test_wrong_host_rejected(server):
+    app, port = server
+    for host in ("evil.example", f"evil.example:{port}", f"127.0.0.1:{port + 1}"):
+        st, _, _ = Client(port, app.token, host=host).req("GET", "/")
+        assert st == 403
+
+
+def test_localhost_host_allowed(server):
+    app, port = server
+    st, _, _ = Client(port, app.token, host=f"localhost:{port}").req("GET", "/", token=False)
+    assert st == 200
+
+
+def test_token_required(client):
+    assert client.req("GET", "/api/jobs", token=False)[0] == 401
+    assert client.req("GET", "/api/jobs", token=False, headers={"X-DSFV-Token": "nope"})[0] == 401
+    assert client.req("GET", f"/api/jobs?t={client.token}", token=False)[0] == 200      # read-only GET
+    assert client.req("POST", "/api/jobs", {"kind": "zip"}, token=False)[0] == 401
+    # a query token is not enough to change anything
+    assert client.req("POST", f"/api/jobs?t={client.token}", {"kind": "zip"}, token=False)[0] == 401
+    assert client.req("DELETE", f"/api/jobs/x?t={client.token}", token=False)[0] == 401
+
+
+def test_bad_requests(client):
+    assert client.json("POST", "/api/jobs", {"kind": "exe"})[0] == 400
+    assert client.json("POST", "/api/jobs", {"kind": "zip", "profile": "nope"})[0] == 400
+    assert client.json("GET", "/api/jobs/doesnotexist")[0] == 404
+    assert client.json("GET", "/api")[0] == 404
+    st, job = client.json("POST", "/api/jobs", {"kind": "zip", "label": "x.zip"})
+    assert st == 201
+    assert client.json("POST", f"/api/jobs/{job['id']}/start")[0] == 400               # nothing uploaded
+    assert client.json("GET", f"/api/jobs/{job['id']}/exports/-1/sheets")[0] == 404
+    assert client.json("GET", f"/api/jobs/{job['id']}/exports/abc/sheets")[0] == 404
+    st, _, _ = client.req("PUT", f"/api/jobs/{job['id']}/files?path=..%2F..", b"x")
+    assert st == 400
+    client.req("DELETE", f"/api/jobs/{job['id']}")
+
+
+def test_upload_path_stays_inside(client, server):
+    app, _ = server
+    st, job = client.json("POST", "/api/jobs", {"kind": "folder", "label": "f"})
+    jid = job["id"]
+    st, r = client.json("PUT", f"/api/jobs/{jid}/files?path=..%2F..%2Foutside.txt", b"hello")
+    assert st == 200 and r["path"] == "outside.txt"
+    files_dir = app.jobs[jid].files_dir
+    assert os.path.isfile(os.path.join(files_dir, "outside.txt"))
+    assert not os.path.exists(os.path.join(os.path.dirname(os.path.dirname(files_dir)), "outside.txt"))
+    client.req("DELETE", f"/api/jobs/{jid}")
+    assert not os.path.exists(files_dir)
+
+
+# ---------------------------------------------------------------------------------------------- job flow
+def test_zip_of_zips_flow(client, export_dir):
+    outer = io.BytesIO()
+    with zipfile.ZipFile(outer, "w") as z:
+        z.writestr("DSFinK_2022.zip", _zip(export_dir))
+        z.writestr("DSFinK_2023.zip", _zip(export_dir))
+    st, job = client.json("POST", "/api/jobs", {"kind": "zip", "label": "drive.zip", "name": "Test Shop"})
+    jid = job["id"]
+    assert client.json("PUT", f"/api/jobs/{jid}/files?path=drive.zip", outer.getvalue())[0] == 200
+    assert client.json("POST", f"/api/jobs/{jid}/start")[0] == 200
+    # no more uploads once started
+    assert client.json("PUT", f"/api/jobs/{jid}/files?path=late.zip", b"x")[0] == 409
+    job = _wait(client, jid)
+    assert job["state"] == "done", job
+    assert [e["name"] for e in job["exports"]] == ["DSFinK_2022", "DSFinK_2023"]
+    e0 = job["exports"][0]
+    assert e0["state"] == "done" and e0["origin"] == "inner"
+
+    st, sh = client.json("GET", f"/api/jobs/{jid}/exports/0/sheets?lang=en")
+    assert st == 200 and sh["sheets"][0]["id"] == "summary"
+    assert any(s["id"] == "code-9908" for s in sh["sheets"])
+    st, one = client.json("GET", f"/api/jobs/{jid}/exports/0/sheets/closings?lang=vi")
+    assert st == 200 and len(one["tables"][0]["rows"]) == 4
+
+    st, hd, body = client.req("GET", f"/api/jobs/{jid}/exports/0/dashboard?lang=vi")
+    assert st == 200 and b"Test Shop" in body and "frame-ancestors 'self'" in hd["Content-Security-Policy"]
+    st, hd, body = client.req("GET", f"/api/jobs/{jid}/exports/1/report?lang=en")
+    assert st == 200 and body.startswith(b"<!DOCTYPE html>")
+
+    xlsx = [f for f in e0["files"] if f.endswith("_vi.xlsx")][0]
+    st, hd, body = client.req("GET", f"/api/jobs/{jid}/exports/0/files/{xlsx}")
+    assert st == 200 and body[:2] == b"PK" and "attachment" in hd["Content-Disposition"]
+    assert client.req("GET", f"/api/jobs/{jid}/exports/0/files/..%2F..%2Fsecret")[0] == 404
+    st, hd, body = client.req("GET", f"/api/jobs/{jid}/exports/0/zip")
+    assert st == 200
+    assert sorted(zipfile.ZipFile(io.BytesIO(body)).namelist()) == sorted(e0["files"])
+
+    st, lst = client.json("GET", "/api/jobs")
+    assert jid in [j["id"] for j in lst]
+    assert client.json("DELETE", f"/api/jobs/{jid}")[0] == 200
+    assert client.json("GET", f"/api/jobs/{jid}")[0] == 404
+
+
+def test_folder_upload_flow(client, server, export_dir):
+    """What the browser sends for 'choose folder': one PUT per file, keeping the relative path."""
+    app, _ = server
+    st, job = client.json("POST", "/api/jobs", {"kind": "folder", "label": "Export 2024", "profile": "quick"})
+    jid = job["id"]
+    for n in sorted(os.listdir(export_dir)):
+        with open(os.path.join(export_dir, n), "rb") as fh:
+            assert client.json("PUT", f"/api/jobs/{jid}/files?path=Export%202024%2F{n}", fh.read())[0] == 200
+    files_dir = app.jobs[jid].files_dir
+    client.json("POST", f"/api/jobs/{jid}/start")
+    job = _wait(client, jid)
+    assert job["state"] == "done", job
+    assert len(job["exports"]) == 1 and job["exports"][0]["origin"] == "input"
+    assert not os.path.exists(files_dir)                          # upload removed after the check
+    client.req("DELETE", f"/api/jobs/{jid}")
+
+
+def test_nothing_found_fails_cleanly(client):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("photos/a.jpg", b"x")
+    st, job = client.json("POST", "/api/jobs", {"kind": "zip", "label": "x.zip"})
+    jid = job["id"]
+    client.json("PUT", f"/api/jobs/{jid}/files?path=x.zip", buf.getvalue())
+    client.json("POST", f"/api/jobs/{jid}/start")
+    job = _wait(client, jid)
+    assert job["state"] == "failed" and "No DSFinV-K files" in job["error"]
+    client.req("DELETE", f"/api/jobs/{jid}")

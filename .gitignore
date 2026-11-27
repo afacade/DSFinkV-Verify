@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Release output (rebuilt with scripts/build_release.py)
+windows/wheels/
+*.whl
+
+# Customer data and check results: never commit real exports or reports
+Reports/
+dsfv-report/
+*.zip
+*.tar
+result_*.json
+report_*.html
+dashboard_*.html
+findings_*.xlsx
+findings_*.csv
+summary_*.csv
+dsfv-*.log
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+install-log.txt
