@@ -17,6 +17,15 @@ def _col(key, label, width, typ="text"):
     return {"key": key, "label": label, "width": width, "type": typ}
 
 
+NA = "—"
+
+
+def _or_na(v):
+    """An empty cell reads as missing data; most are values that do not apply to the finding (no receipt
+    for a closing-level error, no line item for a receipt-level one, no cause found). Show them as a dash."""
+    return NA if v is None or v == "" else v
+
+
 def build_sheets(view: dict) -> list:
     L = view["L"]
     sheets = []
@@ -44,7 +53,7 @@ def build_sheets(view: dict) -> list:
             "id": f"code-{code}", "name": str(code), "kind": "table", "code": code, "sev": first["sev"],
             "title": f"{code} — {first['title']} ({len(rows)})", "short_title": first["title"],
             "tables": [{"columns": code_cols,
-                        "rows": [[r[c["key"]] for c in code_cols] for r in rows]}],
+                        "rows": [[_or_na(r[c["key"]]) for c in code_cols] for r in rows]}],
         })
     sheet_of = {s["code"]: s["id"] for s in code_sheets}
 
@@ -72,8 +81,8 @@ def build_sheets(view: dict) -> list:
         ex = g["examples"][0] if g["examples"] else None
         issue_rows.append([
             {"t": g["sev_label"], "sev": g["sev"]}, {"t": g["code"], "sheet": sheet_of.get(g["code"])},
-            g["title"], g["field"], g["count"], g["n_closings"], g["dates"], g["risk_label"], g["cause"],
-            g["scope_text"], g["meaning"], g["action"], g["owner"],
+            g["title"], _or_na(g["field"]), g["count"], g["n_closings"], _or_na(g["dates"]), g["risk_label"],
+            _or_na(g["cause"]), _or_na(g["scope_text"]), g["meaning"], g["action"], g["owner"],
             (ex["message"] + (f" ({ex['location']})" if ex["location"] else "")) if ex else ""])
     sheets.append({
         "id": "summary", "name": L["sheet_summary"][:31], "kind": "summary", "title": L["report_title"],

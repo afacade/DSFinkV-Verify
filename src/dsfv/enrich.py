@@ -44,11 +44,66 @@ def _receipt_time(tx):
     return None
 
 
+def _row_index(findings, tables):
+    """(table, line) -> record, for the rows that findings point at by file and line only.
+
+    Field checks run while a file is read, before receipts and closings exist, so they know the file and
+    line but not the closing or receipt. A line is used only if it is unique in its table (an input with
+    several files for one table could otherwise attach a row to the wrong receipt).
+    """
+    wanted = {}
+    for f in findings.items:
+        if f.file and isinstance(f.line, int) and (f.closing is None or f.bon_id is None):
+            name = f.file.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            if name in (tables or {}):
+                wanted.setdefault(name, set()).add(f.line)
+    index = {}
+    for name, lines in wanted.items():
+        seen = {}
+        for rec in tables[name]:
+            ln = getattr(rec, "lineno", None)
+            if ln in lines:
+                seen[ln] = None if ln in seen else rec
+        for ln, rec in seen.items():
+            if rec is not None:
+                index[(name, ln)] = rec
+    return index
+
+
+def _text(v):
+    if v is None:
+        return None
+    raw = getattr(v, "raw", v)
+    s = str(raw).strip()
+    return s or None
+
+
+def _locate(f, index, by_key):
+    """Fill closing, BON_ID and POS_ZEILE of a finding from the row it points at."""
+    name = f.file.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    rec = index.get((name, f.line))
+    if rec is None:
+        return
+    if f.closing is None:
+        key = tuple(_text(getattr(rec, k, None)) for k in ("Z_KASSE_ID", "Z_ERSTELLUNG", "Z_NR"))
+        if all(key):
+            # use the closing's own key when it exists, so the closing date can be looked up
+            f.closing = next((c.key for c in by_key.values()
+                              if tuple(_text(x) for x in c.key) == key), key)
+    if f.bon_id is None:
+        f.bon_id = _text(getattr(rec, "BON_ID", None))
+    if f.pos is None:
+        f.pos = _text(getattr(rec, "POS_ZEILE", None))
+
+
 def enrich(findings, closings, tables) -> None:
     by_key = {c.key: c for c in closings}
+    index = _row_index(findings, tables)
 
     for f in findings.items:
         code, p = f.code, [str(x) for x in f.params]
+        if index and f.file and isinstance(f.line, int) and (f.closing is None or f.bon_id is None):
+            _locate(f, index, by_key)
         c = by_key.get(f.closing) if f.closing else None
         if f.when is None and c is not None and f.bon_id is not None:
             tx = c.txs.get(f.bon_id)
