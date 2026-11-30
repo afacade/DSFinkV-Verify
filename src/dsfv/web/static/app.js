@@ -12,6 +12,7 @@
   const TQ = "t=" + encodeURIComponent(D.token);
   const ROWH = 32;
   const ICON = { red: "✕", yellow: "!", green: "✓", grey: "–" };
+  const ARROW = "↓";
 
   // ------------------------------------------------------------------ DOM helper (text only, never innerHTML)
   function h(tag, attrs, ...kids) {
@@ -31,6 +32,10 @@
     return el;
   }
   const $ = (id) => document.getElementById(id);
+  // design system: a file-type tag (ZIP, XLSX, …) or a folder glyph instead of emoji; numbered section labels
+  const tag = (text) => h("span", { class: "tag", text });
+  const kindTag = (kind) => (kind === "zip" ? tag("ZIP") : h("span", { class: "tag folder", "aria-hidden": "true" }));
+  const kicker = (n, ...label) => h("div", { class: "kicker" }, h("span", { class: "kn", text: n }), h("span", {}, ...label));
 
   // ------------------------------------------------------------------ formatting
   const nf = () => new Intl.NumberFormat(lang === "vi" ? "de-DE" : "en-US");
@@ -156,7 +161,7 @@
       const worst = ["red", "yellow", "green", "grey"].find((l) => (j.overall || []).includes(l));
       const t = new Date(j.created * 1000).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
       p.append(h("a", { class: "mitem" + (current.job === j.id ? " on" : ""), href: "#/job/" + j.id },
-        h("span", { text: j.kind === "zip" ? "🗜️" : "📁" }),
+        kindTag(j.kind),
         h("span", { class: "t" }, h("b", { text: j.label }),
           h("span", { text: `${t} · ${fmtSize(j.size)} · ${j.n_exports ? j.n_exports + " export(s)" : ""}` })),
         worst ? lightPill(worst, "") : stateBadge(j.state)));
@@ -213,12 +218,12 @@
     } });
     dirIn.webkitdirectory = true;
     const drop = h("div", { class: "drop" },
-      h("div", { class: "icon", text: "⇪" }),
+      h("div", { class: "icon", "aria-hidden": "true", text: ARROW }),
       h("div", { class: "big", text: S().drop_here }),
       h("div", { class: "row" },
         h("span", { class: "muted", text: S().or }),
-        h("button", { class: "btn ghost", onclick: () => zipIn.click() }, "🗜️ " + S().choose_zip),
-        h("button", { class: "btn ghost", onclick: () => dirIn.click() }, "📁 " + S().choose_folder)),
+        h("button", { class: "btn ghost", onclick: () => zipIn.click() }, S().choose_zip),
+        h("button", { class: "btn ghost", onclick: () => dirIn.click() }, S().choose_folder)),
       zipIn, dirIn);
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -227,7 +232,7 @@
     let sel = null;
     if (selection) {
       sel = h("div", { class: "selected" },
-        h("span", { class: "k", text: selection.kind === "zip" ? "🗜️" : "📁" }),
+        kindTag(selection.kind),
         h("div", { class: "t" }, h("div", { class: "small muted", text: S().selected + " · " + (selection.kind === "zip" ? S().kind_zip : S().kind_folder) }),
           h("b", { text: selection.label }),
           h("span", { class: "small muted", text: `${filesText(selection.files.length)} · ${fmtSize(selection.size)}` })),
@@ -238,13 +243,14 @@
       ["full", "lenient", "quick"].map((p) => h("option", { value: p, text: S()["profile_" + p] })));
     const startBtn = h("button", { class: "btn", disabled: !selection, onclick: () => startUpload(name.value, prof.value) }, S().start);
     v.replaceChildren(h("section", { class: "card" },
+      kicker("01", S().new_check),
       h("h1", { text: S().upload_title }), h("p", { class: "sub", text: S().upload_sub }),
       drop, sel,
       h("div", { class: "opts" },
         h("div", {}, h("label", { for: "opt-name", text: S().name_label }), name),
         h("div", {}, h("label", { for: "opt-profile", text: S().profile_label }), prof)),
       h("div", { class: "actions" }, startBtn, selError ? h("span", { class: "err", text: selError }) : null),
-      h("div", { class: "privacy", text: "🔒 " + S().privacy })));
+      h("div", { class: "privacy", text: S().privacy })));
   }
   function onDrop(e) {
     e.preventDefault();
@@ -344,9 +350,8 @@
     const c = $("upcard");
     const p = pending[job.id];
     const head = h("div", { class: "uphead" },
-      h("span", { class: "k", text: job.kind === "zip" ? "🗜️" : "📁" }),
+      kindTag(job.kind),
       h("div", { class: "t" },
-        h("div", { class: "small muted", text: S().uploaded_title + " · " + (job.kind === "zip" ? S().kind_zip : S().kind_folder) }),
         h("b", { text: job.label }),
         h("div", { class: "small muted", text: [filesText(p ? p.files : job.n_files), fmtSize(p ? p.total : job.size),
           job.name ? "“" + job.name + "”" : null, S()["profile_" + job.profile]].filter(Boolean).join(" · ") })),
@@ -357,7 +362,7 @@
           await refreshJobs();
           location.hash = "#/new";
         } }, S().delete)));
-    const parts = [head];
+    const parts = [kicker("02", S().uploaded_title + " · " + (job.kind === "zip" ? S().kind_zip : S().kind_folder)), head];
     if (p && !p.error) {
       parts.push(h("div", { class: "bar" }, h("i", { id: "upbar", style: "width:0%" })), h("div", { class: "small muted", id: "uptext" }));
     }
@@ -413,7 +418,7 @@
     let exp = job.exports[current.exp] && job.exports[current.exp].state === "done" ? current.exp : done[0].idx;
     if (exp !== current.exp) current.exp = exp;
     const e = job.exports[exp];
-    const parts = [];
+    const parts = [kicker("03", S().results)];
     if (job.exports.length > 1) {
       parts.push(h("div", { class: "etabs" }, job.exports.map((x) => h("button", {
         class: "etab" + (x.idx === exp ? " on" : ""), disabled: x.state !== "done",
@@ -458,17 +463,17 @@
   }
   function renderDownloads(job, e, pane) {
     const base = `/api/jobs/${job.id}/exports/${e.idx}`;
-    const kinds = [["findings_", ".xlsx", "dl_xlsx", "📊"], ["report_", ".html", "dl_report", "📄"], ["dashboard_", ".html", "dl_dashboard", "📈"],
-      ["summary_", ".csv", "dl_summary_csv", "🧾"], ["findings_", ".csv", "dl_findings_csv", "🧾"]];
+    const kinds = [["findings_", ".xlsx", "dl_xlsx", "XLSX"], ["report_", ".html", "dl_report", "HTML"], ["dashboard_", ".html", "dl_dashboard", "HTML"],
+      ["summary_", ".csv", "dl_summary_csv", "CSV"], ["findings_", ".csv", "dl_findings_csv", "CSV"]];
     // local server: plain links; Pages: the file is made into a blob when clicked
     const dlAttrs = (path, name) => (T
       ? { class: "dl", href: "#", onclick: (ev) => { ev.preventDefault(); T.download(path, name); } }
       : { class: "dl", href: `${path}?${TQ}`, download: name || null });
     const link = (name, label, ic) => h("a", dlAttrs(`${base}/files/${encodeURIComponent(name)}`, name),
-      h("span", { class: "ic", text: ic }), h("span", { class: "t" }, h("b", { text: label }), h("span", { text: name })), h("span", { text: "⤓" }));
+      tag(ic), h("span", { class: "t" }, h("b", { text: label }), h("span", { text: name })), h("span", { class: "go", "aria-hidden": "true", text: ARROW }));
     const parts = [h("h2", { text: S().dl_title }), h("p", { class: "sub", text: S().dl_sub }),
-      h("div", { class: "dls" }, h("a", dlAttrs(`${base}/zip`, null), h("span", { class: "ic", text: "🗜️" }),
-        h("span", { class: "t" }, h("b", { text: S().dl_all }), h("span", { text: `${e.files.length} files` })), h("span", { text: "⤓" })))];
+      h("div", { class: "dls" }, h("a", dlAttrs(`${base}/zip`, null), tag("ZIP"),
+        h("span", { class: "t" }, h("b", { text: S().dl_all }), h("span", { text: filesText(e.files.length) })), h("span", { class: "go", "aria-hidden": "true", text: ARROW })))];
     const langs = Object.keys(D.strings).sort((a, b) => (a === lang ? -1 : b === lang ? 1 : 0));
     for (const lg of langs) {
       const grid = h("div", { class: "dls" });
@@ -479,7 +484,7 @@
       parts.push(h("div", { class: "langhead", text: lg.toUpperCase() }), grid);
     }
     const json = e.files.find((n) => n.startsWith("result_") && n.endsWith(".json"));
-    if (json) parts.push(h("div", { class: "langhead", text: "JSON" }), h("div", { class: "dls" }, link(json, S().dl_json, "🧩")));
+    if (json) parts.push(h("div", { class: "langhead", text: "JSON" }), h("div", { class: "dls" }, link(json, S().dl_json, "JSON")));
     pane.replaceChildren(h("section", { class: "card" }, ...parts));
   }
 

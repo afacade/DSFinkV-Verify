@@ -61,9 +61,10 @@ same JSON. The XLSX output was compared cell by cell, format by format and width
 | Other web pages sending requests (CSRF) | random token per start (`secrets.token_urlsafe`). POST / PUT / DELETE need it in the `X-DSFV-Token` header, which a foreign page cannot send without a CORS preflight that is never allowed. Read-only GETs (downloads, iframe) may carry it as `?t=` |
 | Upload paths (`../`, drive letters, control characters) | `safe_rel()` drops `.`, `..`, empty parts, replaces `<>:"|?*` and control characters, max 12 levels; the final path must lie inside the job's folder |
 | Size | 20 000 files and 8 GB per upload (413); inner archives: algorithm/01 limits (2 GB, ratio 200) |
-| Script in the export data | the page builds DOM with `textContent` only (no `innerHTML`); CSP `default-src 'self'`, `frame-ancestors 'none'`, `form-action 'none'`; reports and dashboard served with their own CSP (no network, `frame-ancestors 'self'`) |
+| Script in the export data | the page builds DOM with `textContent` only (no `innerHTML`); CSP `default-src 'self'`, `frame-ancestors 'none'`, `form-action 'none'`; reports and dashboard served with their own CSP (no network, `frame-ancestors 'self'`, `font-src data:` for the embedded typeface) |
 | Data left behind | everything lives under one temp folder `dsfv-web-*`, deleted when the server stops: Ctrl+C, Ctrl+Break, SIGTERM, and on Windows closing the console window, logging off or shutting down (a console control handler deletes the folder before Windows ends the process; not yet tried on a Windows PC). Left-overs older than 6 h (process killed) are removed at the next start |
 | Caching | `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
+| Static files | only the names in `STATIC_FILES` (front end, Inter Tight woff2 + licence, logo and icons; see output/design.md); anything else under `/static/` is 404 |
 
 ## Windows
 `SuperVerify.bat`: double-click → `tools/start_web.ps1` → `python -m dsfv serve` in a console window

@@ -37,7 +37,7 @@ worker.js ── Pyodide ── dsfv.web.browser.BrowserApp (subclass of server.
 
 ## Build and deploy
 - `python scripts/build_pages.py` → `site/` (git-ignored): `index.html`, `config.js`, `app.js`, `app.css`,
-  `pages.js`, `worker.js` (with the wheel list filled in), `wheels/*.whl`, `pyodide/` (runtime + packages, about
+  the font and logo files (`ASSETS`, output/design.md), `pages.js`, `worker.js` (with the wheel list filled in), `wheels/*.whl`, `pyodide/` (runtime + packages, about
   25 MB), `.nojekyll`. Downloads are cached in `.cache/pyodide/<version>/` (git-ignored).
   A build id (hash of everything served) is added as `?v=` to every file so browsers never mix two builds.
 - `--serve` serves `site/` on http://127.0.0.1:8000 to try it.
@@ -51,7 +51,7 @@ worker.js ── Pyodide ── dsfv.web.browser.BrowserApp (subclass of server.
 |---|---|
 | Customer data leaving the computer | no upload, no server; the only network requests are the site's own files |
 | Script in the export data | as in `dsfv serve`: DOM built with `textContent`, reports Jinja-autoescaped |
-| Third-party script | none: CSP (meta) allows scripts and connections only to the site itself (`'self'`), `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. `'unsafe-inline'` stays for scripts because the dashboard and report are blob documents with inline script and inherit the page's policy. `frame-ancestors` cannot be set with a meta tag on GitHub Pages |
+| Third-party script | none: CSP (meta) allows scripts and connections only to the site itself (`'self'`), `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. `font-src 'self' data:`: the dashboard and report embed the typeface. `'unsafe-inline'` stays for scripts because the dashboard and report are blob documents with inline script and inherit the page's policy. `frame-ancestors` cannot be set with a meta tag on GitHub Pages |
 | Upload paths | the same `safe_rel()` as the server; duplicate cleaned paths are skipped |
 
 ## Limits

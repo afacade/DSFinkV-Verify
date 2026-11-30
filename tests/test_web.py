@@ -106,8 +106,19 @@ def test_static_files(client):
     for name in ("app.js", "app.css"):
         st, hd, body = client.req("GET", f"/static/{name}", token=False)
         assert st == 200 and body
-    st, _, _ = client.req("GET", "/static/../server.py", token=False)
-    assert st == 404
+    # typeface and logo (design system): served with their own types, every file the page links exists
+    for name, ctype in (("inter-tight-latin.woff2", "font/woff2"), ("inter-tight-vietnamese.woff2", "font/woff2"),
+                        ("favicon.svg", "image/svg+xml"), ("apple-touch-icon.png", "image/png"), ("mark.svg", "image/svg+xml")):
+        st, hd, body = client.req("GET", f"/static/{name}", token=False)
+        assert st == 200 and body and hd["Content-Type"] == ctype, name
+    st, hd, body = client.req("GET", "/favicon.ico", token=False)
+    assert st == 200 and hd["Content-Type"] == "image/x-icon" and body[:4] == b"\x00\x00\x01\x00"
+    st, _, page = client.req("GET", "/", token=False)
+    for ref in ("/static/favicon.svg", "/static/inter-tight-latin.woff2", "/static/app.css", 'class="mark"'):
+        assert ref.encode() in page
+    for name in ("../server.py", "index.html", "nope.woff2"):
+        st, _, _ = client.req("GET", f"/static/{name}", token=False)
+        assert st == 404, name
 
 
 def test_wrong_host_rejected(server):

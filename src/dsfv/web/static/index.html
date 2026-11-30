@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
 <title>SuperVerify</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="preload" href="/static/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/new"><span class="logo" aria-hidden="true">✓</span>SuperVerify <span class="ver">{{ version }}</span></a>
+  <a class="brand" href="#/new" aria-label="SuperVerify">
+    <svg class="mark" viewBox="0 -24 156 144" aria-hidden="true" focusable="false"><defs><clipPath id="sv-sq"><rect x="0" y="0" width="120" height="120"/></clipPath></defs><rect class="mk-sq" x="0" y="0" width="120" height="120"/><polyline class="mk-tip" points="26,58 50,82 148,-16"/><polyline class="mk-ck" points="26,58 50,82 148,-16" clip-path="url(#sv-sq)"/></svg>
+    <span class="wordmark">super verify</span>
+    <span class="ver">{{ version }}</span>
+  </a>
   <nav class="topnav">
     <a class="btn ghost" id="nav-new" href="#/new"></a>
     <div class="menu" id="checks-menu">

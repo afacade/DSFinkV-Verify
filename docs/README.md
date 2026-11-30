@@ -39,6 +39,7 @@ Main use: a restaurant checks its own cash-register data *before* a Kassennachsc
 | Report files & layout (the summary error file), dashboard | [output/report.md](output/report.md) |
 | Browser app (`dsfv serve`) | [output/web.md](output/web.md) |
 | Browser app on GitHub Pages (no server) | [output/pages.md](output/pages.md) |
+| Design system: logo, colours, type, components | [output/design.md](output/design.md) |
 | Translations, glossary DE / EN / VI | [output/i18n.md](output/i18n.md) |
 | Speed plan & targets | [project/performance.md](project/performance.md) |
 | Tests & parity with AV | [project/testing.md](project/testing.md) |

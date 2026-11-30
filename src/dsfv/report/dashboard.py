@@ -5,8 +5,8 @@ checked" come from build_view(), so the dashboard and the report can never disag
 charts (calendar, revenue, unsigned receipts per month, who needs to act).
 
 Charts are inline SVG built here; the page is self-contained (no scripts or fonts from the network), works
-offline, prints on A4, and follows light / dark mode. Colors: status palette for state (always with an icon,
-label, tooltip or the table), one blue for plain magnitudes.
+offline, prints on A4, and is light only. Design system (docs/output/design.md): square marks, status
+palette for state (always with an icon, label, tooltip or the table), ink for plain magnitudes.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from functools import lru_cache
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 
+from ..brand import report_context
 from ..i18n import fill_ui, fmt_date, fmt_int, fmt_money, fmt_pct, meta
 
 ICON = {"red": "✕", "yellow": "!", "green": "✓", "grey": "–"}
@@ -73,8 +74,8 @@ def _ticks(vmax: float, n: int = 4) -> list:
     return [step * i for i in range(k + 1)]
 
 
-def _bar_v(x, y, w, h, r=4.0):
-    """Column: rounded data end at the top, square at the baseline."""
+def _bar_v(x, y, w, h, r=0.0):
+    """Column from the baseline up; square ends (design system), r rounds the data end."""
     if h <= 0:
         return ""
     r = min(r, w / 2, h)
@@ -83,8 +84,8 @@ def _bar_v(x, y, w, h, r=4.0):
             f"H{x + w - r:.1f}Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f}V{b:.1f}Z")
 
 
-def _bar_h(x, y, length, h, r=4.0):
-    """Bar from the baseline x, rounded data end on the right."""
+def _bar_h(x, y, length, h, r=0.0):
+    """Bar from the baseline x to the right; square ends (design system), r rounds the data end."""
     if length <= 0:
         return ""
     r = min(r, h / 2, length)
@@ -194,11 +195,11 @@ def svg_calendar(closings, view) -> str:
                 n = sum(i["row"]["issues"] for i in info["items"])
                 if n:
                     tip += f" · {L['col_issues']}: {fmt_int(n, lang)}"
-                out.append(f'<rect class="c-{info["status"]}" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
+                out.append(f'<rect class="c-{info["status"]}" x="{x}" y="{y}" width="{cell}" height="{cell}" '
                            f'data-tip="{_a(tip)}"/>')
             else:
                 tip = f"{fmt_date(d.isoformat(), lang)} · {D['cal_empty']}"
-                out.append(f'<rect class="c-empty" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
+                out.append(f'<rect class="c-empty" x="{x}" y="{y}" width="{cell}" height="{cell}" '
                            f'data-tip="{_a(tip)}"/>')
             d += timedelta(days=1)
     out.append("</svg>")
@@ -442,7 +443,7 @@ def build(view: dict, report_href: str = "") -> dict:
 
 
 def render(view: dict, report_href: str = "") -> str:
-    return _env().get_template("dashboard.html.j2").render(**build(view, report_href))
+    return _env().get_template("dashboard.html.j2").render(**build(view, report_href), **report_context())
 
 
 def write(view: dict, path: str, report_href: str = "") -> None:

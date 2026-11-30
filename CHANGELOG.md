@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **New look: SuperVerify logo and design system** (docs/output/design.md). The logo (black square, check mark that
+  breaks out of the frame with a red tip, lowercase wordmark *super verify*) is in the app header, the dashboard and
+  the HTML report, as browser-tab icon (`favicon.svg` / `.ico`) and as the Windows desktop-shortcut icon
+  (`windows/tools/SuperVerify.ico`). The app, dashboard and report are restyled in a modernist system: black /
+  white / signal red, Inter Tight (self-hosted, OFL; embedded in the single-file dashboard and report), square
+  corners, 2 px section rules with numbered labels, file-type tags instead of emoji, square chart bars and calendar
+  cells, light theme only (the device's dark mode is ignored). Nothing is loaded from other servers; CSP gains `font-src data:` for the
+  dashboard and report. New `src/dsfv/brand.py`; `dsfv serve` serves the font and icon files; the Pages build copies
+  them. `ui.yaml`: `web.results`.
 - **New name: SuperVerify** (was "DSFinV-K Check") in the app, the browser tab, reports (`tool` in result.json),
   the Windows launcher `SuperVerify.bat`, the desktop shortcut (the old one is removed on install), the release
   folder and zip, the all-files download `SuperVerify_<name>_<period>.zip`, README and docs. The Python package and

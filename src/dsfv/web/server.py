@@ -430,11 +430,10 @@ class Handler(BaseHTTPRequestHandler):
             if not parts:
                 return self._send(200, index_html(self.app, self._lang(q)), "text/html; charset=utf-8",
                                   {"Content-Security-Policy": CSP})
-            if parts[0] == "static" and len(parts) == 2 and parts[1] in ("app.js", "app.css"):
-                ctype = "text/javascript; charset=utf-8" if parts[1].endswith(".js") else "text/css; charset=utf-8"
-                return self._send(200, static(parts[1]), ctype)
+            if parts[0] == "static" and len(parts) == 2 and parts[1] in STATIC_FILES:
+                return self._send(200, static(parts[1]), STATIC_FILES[parts[1]])
             if parts == ["favicon.ico"]:
-                return self._send(204, b"", "image/x-icon")
+                return self._send(200, static("favicon.ico"), STATIC_FILES["favicon.ico"])
             if parts[0] != "api":
                 return self._err(404, "not found")
             if not self._auth(q, header_only=False):
@@ -584,9 +583,22 @@ class Handler(BaseHTTPRequestHandler):
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
        "form-action 'none'; frame-ancestors 'none'")
-# reports and dashboards: own inline styles and script, shown inside the app's iframe or in a new tab
+# reports and dashboards: own inline styles and script, shown inside the app's iframe or in a new tab;
+# the typeface is embedded as data: URIs (brand.py)
 CSP_REPORT = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; "
-              "frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+              "font-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+# the only files under /static/ (web/static): the front end, the typeface (Inter Tight, OFL) and the logo
+STATIC_FILES = {
+    "app.js": "text/javascript; charset=utf-8",
+    "app.css": "text/css; charset=utf-8",
+    "inter-tight-latin.woff2": "font/woff2",
+    "inter-tight-vietnamese.woff2": "font/woff2",
+    "OFL-InterTight.txt": "text/plain; charset=utf-8",
+    "favicon.svg": "image/svg+xml",
+    "favicon.ico": "image/x-icon",
+    "apple-touch-icon.png": "image/png",
+    "mark.svg": "image/svg+xml",
+}
 
 
 def _free_port(preferred):

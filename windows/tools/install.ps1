@@ -64,7 +64,8 @@ try {
     $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'SuperVerify.lnk'))
     $lnk.TargetPath = Join-Path $root 'SuperVerify.bat'
     $lnk.WorkingDirectory = $root
-    $lnk.IconLocation = "$env:SystemRoot\System32\shell32.dll,22"
+    $ico = Join-Path $PSScriptRoot 'SuperVerify.ico'   # the SuperVerify app icon (docs/output/design.md)
+    if (Test-Path $ico) { $lnk.IconLocation = "$ico,0" } else { $lnk.IconLocation = "$env:SystemRoot\System32\shell32.dll,22" }
     $lnk.Save()
     $sc = "`nĐã tạo biểu tượng ""SuperVerify"" trên Desktop.`nA ""SuperVerify"" shortcut is on the desktop."
 } catch { $sc = '' }

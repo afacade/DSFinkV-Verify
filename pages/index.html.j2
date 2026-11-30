@@ -6,20 +6,28 @@
 <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
 <meta name="referrer" content="no-referrer">
 <title>SuperVerify</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23257de0%22/%3E%3Cpath d=%22M9 16.5l4.5 4.5L23 11%22 stroke=%22white%22 stroke-width=%223.2%22 fill=%22none%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="favicon.svg?v={{ build }}" type="image/svg+xml">
+<link rel="icon" href="favicon.ico?v={{ build }}" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v={{ build }}">
+<link rel="preload" href="inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css?v={{ build }}">
 <style>
-.engine{display:flex;align-items:center;gap:10px;background:var(--s1-wash);color:var(--s1-ink);padding:10px 20px;font-weight:600}
-.engine.failed{background:#fde8e8;color:#8a1c1c}
-.engine .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
- animation:dsfv-spin .8s linear infinite;flex:none}
+.engine{display:flex;align-items:center;gap:12px;background:var(--wash);color:var(--ink);padding:12px 32px;font-weight:600;
+ border-bottom:1px solid var(--line)}
+.engine.failed{background:var(--err);color:#fff;border-bottom:0}
+.engine .spin{width:10px;height:10px;background:currentColor;animation:dsfv-spin 1.1s cubic-bezier(.6,0,.4,1) infinite;flex:none}
 .engine.failed .spin{display:none}
-@keyframes dsfv-spin{to{transform:rotate(360deg)}}
+@keyframes dsfv-spin{to{transform:rotate(180deg)}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/new"><span class="logo" aria-hidden="true">✓</span>SuperVerify <span class="ver">{{ version }}</span></a>
+  <a class="brand" href="#/new" aria-label="SuperVerify">
+    <svg class="mark" viewBox="0 -24 156 144" aria-hidden="true" focusable="false"><defs><clipPath id="sv-sq"><rect x="0" y="0" width="120" height="120"/></clipPath></defs><rect class="mk-sq" x="0" y="0" width="120" height="120"/><polyline class="mk-tip" points="26,58 50,82 148,-16"/><polyline class="mk-ck" points="26,58 50,82 148,-16" clip-path="url(#sv-sq)"/></svg>
+    <span class="wordmark">super verify</span>
+    <span class="ver">{{ version }}</span>
+  </a>
   <nav class="topnav">
     <a class="btn ghost" id="nav-new" href="#/new"></a>
     <div class="menu" id="checks-menu">

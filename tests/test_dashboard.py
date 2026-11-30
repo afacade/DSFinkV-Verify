@@ -83,7 +83,8 @@ def test_empty_result_renders():
     r = {"schema": "dsfv-result/1", "run": {"profile": "full"}, "stats": {}, "closings": [], "findings": [],
          "groups": []}
     html = dashboard.render(build_view(r, "en"))
-    assert "<svg" not in html
+    assert '<svg class="cal"' not in html and '<svg class="chart"' not in html     # no charts, only the logo
+    assert html.count("<svg") == 1 and 'class="mark"' in html
 
 
 def test_render_all_links_report_and_dashboard(result, tmp_path):
@@ -100,3 +101,15 @@ def test_result_json_roundtrip(result):
     """dsfv render works from the JSON file, not only from the in-memory result."""
     r = json.loads(json.dumps(result))
     assert _render(r, "en") == _render(result, "en")
+
+
+def test_brand_in_dashboard_and_report(result):
+    """Design system: the mark and the typeface (as data: URIs) are in both single-file pages."""
+    from dsfv.report import html as report_html
+    from dsfv.web.server import CSP_REPORT
+    view = build_view(result, "vi")
+    for page in (dashboard.render(view, report_href="r.html"), report_html.render(dict(view, dashboard_href=""))):
+        assert page.count("data:font/woff2;base64,") == 2                # latin + vietnamese subsets
+        assert 'class="mark"' in page and 'class="mk-tip"' in page and "super verify" in page
+        assert "http://" not in page and "https://" not in page
+    assert "font-src data:" in CSP_REPORT

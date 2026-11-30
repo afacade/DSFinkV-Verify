@@ -5,6 +5,8 @@ from functools import lru_cache
 
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 
+from ..brand import report_context
+
 
 @lru_cache(maxsize=1)
 def _env() -> Environment:
@@ -15,7 +17,8 @@ def _env() -> Environment:
 
 def render(view: dict) -> str:
     registers = {c["kasse"] for c in view["closings"]}
-    return _env().get_template("report.html.j2").render(**view, multi_register=len(registers) > 1)
+    return _env().get_template("report.html.j2").render(**view, multi_register=len(registers) > 1,
+                                                        **report_context())
 
 
 def write(view: dict, path: str) -> None:

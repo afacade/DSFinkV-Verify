@@ -39,10 +39,15 @@ PY_PACKAGES = ("micropip", "cryptography", "pyyaml", "jinja2", "markupsafe", "tz
 PURE_DEPS = ("XlsxWriter", "defusedxml")
 CACHE = ROOT / ".cache" / "pyodide" / PYODIDE
 
+# the front end's own files besides app.js / app.css: typeface (Inter Tight, OFL) and logo (docs/output/design.md)
+ASSETS = ("inter-tight-latin.woff2", "inter-tight-vietnamese.woff2", "OFL-InterTight.txt",
+          "favicon.svg", "favicon.ico", "apple-touch-icon.png", "mark.svg")
+
 CSP = ("default-src 'self'; "
        # inline script: the dashboard and report pages, shown as blob: documents, inherit this policy
        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
-       "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob:; "
+       # data: fonts: the dashboard and report embed the typeface so they also work as single files
+       "style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; frame-src 'self' blob:; "
        "worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
 
@@ -118,7 +123,8 @@ def build(out: Path) -> None:
 
     # one hash over everything the browser caches, so a new build is never mixed with an old one
     h = hashlib.sha256()
-    for p in sorted([*wheels.glob("*.whl"), *PAGES.iterdir(), STATIC / "app.js", STATIC / "app.css"]):
+    for p in sorted([*wheels.glob("*.whl"), *PAGES.iterdir(), STATIC / "app.js", STATIC / "app.css",
+                     *(STATIC / a for a in ASSETS)]):
         h.update(p.name.encode())
         h.update(p.read_bytes())
     build_id = h.hexdigest()[:12]
@@ -144,6 +150,8 @@ def build(out: Path) -> None:
     (out / "index.html").write_text(html, encoding="utf-8")
     shutil.copyfile(STATIC / "app.js", out / "app.js")
     shutil.copyfile(STATIC / "app.css", out / "app.css")
+    for a in ASSETS:
+        shutil.copyfile(STATIC / a, out / a)
     shutil.copyfile(PAGES / "pages.js", out / "pages.js")
     worker = (PAGES / "worker.js").read_text(encoding="utf-8")
     worker_cfg = {"pyodide": "pyodide/", "version": __version__,
