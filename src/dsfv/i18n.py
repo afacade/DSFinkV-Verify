@@ -74,6 +74,9 @@ def term(value, lang: str) -> str:
     t = catalog()["terms"].get(key)
     if t is None:
         return s
+    empty = catalog()["terms"].get("empty_value")
+    if empty is not None:
+        args = [empty[lang] if a == "~" else a for a in args]     # "~" = an empty key part
     return _fill(t[lang], args)
 
 

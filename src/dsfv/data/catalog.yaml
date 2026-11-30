@@ -33,6 +33,16 @@ _causes:
   alg_params:
     en: "The signature algorithm is encoded with parameters in the TSE log."
     vi: "Thuật toán chữ ký được mã hóa kèm tham số trong log của TSE."
+  closing_second_copy:
+    en: "The key (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) has Z_KASSE_ID empty. This Z_NR is already in cashpointclosing.csv with a full key and a different Z_ERSTELLUNG, and these rows repeat the same receipts a second time: a second copy of the closing that does not belong in the export."
+    vi: "Khóa (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) có Z_KASSE_ID để trống. Z_NR này đã có trong cashpointclosing.csv với khóa đầy đủ và Z_ERSTELLUNG khác, và các dòng này lặp lại cùng các phiếu lần thứ hai: một bản sao thứ hai của khóa sổ, không được có trong bản xuất."
+    action_en: "Ask your POS vendor to remove the second copy of this closing (the rows with empty Z_KASSE_ID) from all files and export again."
+    action_vi: "Yêu cầu nhà cung cấp máy tính tiền xóa bản sao thứ hai của khóa sổ này (các dòng có Z_KASSE_ID để trống) khỏi tất cả các file rồi xuất lại."
+  closing_not_exported:
+    en: "The key (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) has Z_KASSE_ID empty, and there is no row for this Z_NR in cashpointclosing.csv: the closing (Z report) itself is missing from the export, so its receipts cannot be checked. The register ID shown as correct is the one of the neighbouring closings."
+    vi: "Khóa (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) có Z_KASSE_ID để trống và không có dòng nào cho Z_NR này trong cashpointclosing.csv: bản thân khóa sổ (báo cáo Z) bị thiếu trong bản xuất nên không kiểm tra được các phiếu. Mã máy ghi ở cột giá trị đúng là mã của các khóa sổ liền kề."
+    action_en: "Ask your POS vendor to export this closing completely (cashpointclosing, location, cashregister, businesscases, payment …) with Z_KASSE_ID filled in every file."
+    action_vi: "Yêu cầu nhà cung cấp máy tính tiền xuất đầy đủ khóa sổ này (cashpointclosing, location, cashregister, businesscases, payment …) với Z_KASSE_ID được điền trong mọi file."
   duplicate_rows:
     en: "businesscases.csv has the same business case (GV_TYP, VAT ID) in two rows (see 109). Counting both rows, the sums agree: the amounts are complete, but split over duplicate rows."
     vi: "businesscases.csv ghi cùng một nghiệp vụ (GV_TYP, mã thuế) thành hai dòng (xem 109). Nếu cộng cả hai dòng thì tổng khớp: số tiền đầy đủ nhưng bị tách thành dòng trùng."
@@ -48,6 +58,10 @@ _causes:
     vi: "Máy tính tiền đã gửi cho TSE số tiền chưa thuế (net) trong phần thuế của processData thay vì số tiền đã gồm thuế (gross), và bỏ qua khoản 0 % (ví dụ tiền boa) khi phiếu có cả món chịu thuế. Phụ lục I DSFinV-K yêu cầu số tiền đã gồm thuế. Bản thân chữ ký là thật."
 
 _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.json
+  empty_value:       {en: "(empty)", vi: "(trống)"}
+  key_row:           {en: "{0} ; {1} ; {2}", vi: "{0} ; {1} ; {2}"}
+  key_second_copy:   {en: "delete the row: these receipts are already exported with the key {0} ; {1} ; {2}", vi: "xóa dòng này: các phiếu đã được xuất với khóa {0} ; {1} ; {2}"}
+  key_not_exported:  {en: "probably {0} ; {1} ; {2}, and add this closing to cashpointclosing.csv, location.csv and cashregister.csv with the same key", vi: "có lẽ là {0} ; {1} ; {2}, và thêm khóa sổ này vào cashpointclosing.csv, location.csv, cashregister.csv với cùng khóa"}
   bad_bytes:         {en: "invalid characters at byte {0}", vi: "ký tự không hợp lệ tại byte {0}"}
   n_values:          {en: "{0} values instead of {1}", vi: "{0} giá trị thay vì {1}"}
   hdr_missing_extra: {en: "missing: {0}; extra: {1}", vi: "thiếu: {0}; thừa: {1}"}

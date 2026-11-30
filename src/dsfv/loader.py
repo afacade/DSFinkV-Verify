@@ -134,8 +134,10 @@ def load_tables(source, ctx):
         data = source.read(path)
         recs, present = read_table(data, path, ctx.schema.files[spec_name], td, from_index, ctx,
                                    keep=KEEP.get(spec_name))
+        start = len(tables[spec_name])
         tables[spec_name].extend(recs)
         ctx.files_read.append({"name": path, "table": spec_name, "rows": len(recs), "bytes": len(data)})
+        ctx.file_rows[path] = (spec_name, start, len(tables[spec_name]))   # findings' file label -> its records
     # aggregated "no time zone" warnings (1100): once per (file, field) with the count
     for (file_label, field), (count, value, line) in ctx.tz_missing.items():
         ctx.findings.add(1100, field, value, file_label, line, file=file_label, line=line, field=field, count=count)

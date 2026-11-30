@@ -34,6 +34,7 @@ class Context:
         self.version_source = "override" if version else "assumed"
         self.tz_missing = {}
         self.files_read = []
+        self.file_rows = {}         # file label (path in the export) -> (table, first, end) in tables[table]
         self.tse_stats = {}
         self.tse_contexts = {}
         self.cert_info = []
@@ -94,7 +95,7 @@ def run_check(path, profile: str = "full", version=None, jobs=None, tolerances=N
         items = stage("signatures", check_signatures, closings, ctx, jobs, guard=True) or []
         stage("certificates", check_certificates, closings, ctx, guard=True)
     stage("extended", check_extended, closings, ctx, guard=True)
-    stage("enrich", enrich, ctx.findings, closings, tables, guard=True)
+    stage("enrich", enrich, ctx.findings, closings, tables, ctx.file_rows, guard=True)
     ctx.timings["total"] = round(time.perf_counter() - t0, 3)
     return build_result(source, ctx, closings, items, started)
 

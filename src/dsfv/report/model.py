@@ -94,7 +94,7 @@ def build_view(result: dict, lang: str) -> dict:
             "area": m["area"], "owner": L["owner"].get(m["owner"], m["owner"]),
             "location": location_text(fd, L, lang),
             "when": fmt_datetime(fd.get("when"), lang),
-            "closing_date": fmt_date(date_of.get(tuple(fd["closing"])), lang) if fd.get("closing") else "",
+            "closing_date": fmt_date(date_of.get(tuple(fd["closing"])) or fd["closing"][1], lang) if fd.get("closing") else "",
             "found": i18n.term(fd.get("found"), lang) if fd.get("found") is not None else "",
             "expected": i18n.term(fd.get("expected"), lang) if fd.get("expected") is not None else "",
             "field_shown": display_field(code, fd.get("field")),

@@ -135,6 +135,7 @@ def check_closing(c, ctx, tol=None):
         line_vat_sum = defaultdict(int)
         line_vat_ok = True
         missing_ids = set()
+        missing_at = None      # (lines_vat line, POS_ZEILE) of the first line with a rate the receipt lacks
         for pos, ln in tx.lines.items():
             lr = ln.rec
             # 506: price components vs unit price
@@ -162,6 +163,8 @@ def check_closing(c, ctx, tol=None):
                 line_vat_sum[lv.UST_SCHLUESSEL] += b
                 if lv.UST_SCHLUESSEL not in tx_vat_ids:
                     missing_ids.add(lv.UST_SCHLUESSEL)
+                    if missing_at is None:
+                        missing_at = (lv.lineno, pos)
             faktor = lr.FAKTOR
             if faktor is None:
                 faktor = UNIT          # empty FAKTOR = 1
@@ -179,7 +182,10 @@ def check_closing(c, ctx, tol=None):
                               f"{money(expected)} ({mul_div_exact_str(lr.STK_BR, lr.MENGE, faktor)})",
                               file="lines_vat.csv", line=ln.vat[0].lineno, pos=pos, **loc)
         if missing_ids:
-            f.add(508, bon, ", ".join(str(i) for i in sorted(missing_ids)), file="lines_vat.csv", **loc)
+            ids = ", ".join(str(i) for i in sorted(missing_ids))
+            on_receipt = ", ".join(str(i) for i in sorted(tx_vat_ids, key=str)) or None
+            f.add(508, bon, ids, file="lines_vat.csv", line=missing_at[0], pos=missing_at[1],
+                  field="UST_SCHLUESSEL", found=ids, expected=on_receipt, **loc)
         if tx.lines and line_vat_ok:
             for v in tx.vat:
                 if v.BON_BRUTTO is None:

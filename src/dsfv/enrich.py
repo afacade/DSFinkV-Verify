@@ -44,6 +44,7 @@ def _receipt_time(tx):
     return None
 
 
+<<<<<<< Updated upstream
 def _row_index(findings, tables):
     """(table, line) -> record, for the rows that findings point at by file and line only.
 
@@ -99,6 +100,42 @@ def _locate(f, index, by_key):
 def enrich(findings, closings, tables) -> None:
     by_key = {c.key: c for c in closings}
     index = _row_index(findings, tables)
+=======
+def _locate_rows(findings, tables, by_key, file_rows) -> None:
+    """Field checks (113-123, ...) run while the CSV is read, before rows belong to a closing, so they
+    carry only file + line. Look the row up again and add its closing (Z_NR, closing date), BON_ID and
+    POS_ZEILE, so the report row says exactly which closing / receipt / line to fix."""
+    want = {}
+    for f in findings.items:
+        if f.file and f.line is not None and (f.closing is None or f.bon_id is None or f.pos is None):
+            want.setdefault(f.file, {}).setdefault(f.line, []).append(f)
+    for fname, by_line in want.items():
+        part = file_rows.get(fname)
+        if part is not None:
+            rows = tables.get(part[0], [])[part[1]:part[2]]
+        else:
+            rows = tables.get(fname) or ()
+        for r in rows:
+            fs = by_line.get(r.lineno)
+            if not fs:
+                continue
+            k = (getattr(r, "Z_KASSE_ID", None), getattr(r, "Z_ERSTELLUNG", None), getattr(r, "Z_NR", None))
+            if None in k:
+                continue          # incomplete key: 112 already names the empty field
+            bon, pos = getattr(r, "BON_ID", None), getattr(r, "POS_ZEILE", None)
+            for f in fs:
+                if f.closing is None and k in by_key:   # only a real closing: Z_NR and date are then exact
+                    f.closing = k
+                if f.bon_id is None and bon is not None:
+                    f.bon_id = bon
+                if f.pos is None and pos is not None:
+                    f.pos = pos
+
+
+def enrich(findings, closings, tables, file_rows=None) -> None:
+    by_key = {c.key: c for c in closings}
+    _locate_rows(findings, tables, by_key, file_rows or {})
+>>>>>>> Stashed changes
 
     for f in findings.items:
         code, p = f.code, [str(x) for x in f.params]
