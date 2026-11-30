@@ -49,4 +49,8 @@ def finding_header(L):
 
 
 def write_findings(view, path):
-    _write(path, finding_header(view["L"]), ([r[c] for c in FINDING_COLS] for r in view["findings"]))
+    """Same findings as the XLSX (sheets.kept_codes): errors below 1000, found more than 4 times."""
+    from .sheets import kept_codes
+    keep = kept_codes(view)
+    _write(path, finding_header(view["L"]),
+           ([r[c] for c in FINDING_COLS] for r in view["findings"] if r["code"] in keep))

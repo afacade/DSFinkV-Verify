@@ -26,15 +26,47 @@ def _or_na(v):
     return NA if v is None or v == "" else v
 
 
+# What the findings file (XLSX, the browser's Findings tab, findings CSV) lists: errors only, codes below 1000
+# (no 1000s warnings, no 9000s audit checks), and only codes found more than 4 times. The HTML report, the
+# dashboard, the summary CSV and result.json keep every finding; so do the verdict and the area lights.
+FINDINGS_MAX_CODE = 1000
+FINDINGS_MIN_COUNT = 5
+
+
+def code_counts(view: dict) -> dict:
+    """code -> number of findings (from the run's statistics, so the per-code row cap does not matter)."""
+    st = (view.get("result") or {}).get("stats", {}).get("findings_by_code") or {}
+    out = {int(c): int(n) for c, n in st.items()}
+    for row in view["findings"]:
+        out.setdefault(row["code"], 0)
+    if not st:
+        for row in view["findings"]:
+            out[row["code"]] += 1
+    return out
+
+
+def in_findings_file(code, count) -> bool:
+    return int(code) < FINDINGS_MAX_CODE and count >= FINDINGS_MIN_COUNT
+
+
+def kept_codes(view: dict) -> set:
+    counts = code_counts(view)
+    for g in view["groups"] + view["not_checked"]:
+        counts.setdefault(g["code"], g["count"])
+    return {c for c, n in counts.items() if in_findings_file(c, n)}
+
+
 def build_sheets(view: dict) -> list:
     L = view["L"]
     sheets = []
+    keep = kept_codes(view)
 
     # ---------------------------------------------------------------- one sheet per code (built first: the
     # summary links to them)
     by_code = {}
     for row in view["findings"]:
-        by_code.setdefault(row["code"], []).append(row)
+        if row["code"] in keep:
+            by_code.setdefault(row["code"], []).append(row)
     order = [g["code"] for g in view["groups"] + view["not_checked"]]
     order += [c for c in by_code if c not in order]
     seen = set()
@@ -64,6 +96,11 @@ def build_sheets(view: dict) -> list:
             (L["data"], hd["counts"]), (L["dsfinvk_version"], hd["version"]),
             (L["profile"], hd["profile"]), (L["online"], hd["online"]),
             (L["generated"], hd["generated"]), (L["tool"], hd["tool"]), (L["input_hash"], hd["sha256"])]
+    counts = code_counts(view)
+    left = {c: n for c, n in counts.items() if n and c not in keep}
+    info.append((L["findings_scope"], L["findings_scope_text"]
+                 .replace("{min}", str(FINDINGS_MIN_COUNT)).replace("{max}", str(FINDINGS_MAX_CODE))
+                 .replace("{n}", str(sum(left.values()))).replace("{codes}", str(len(left)))))
     areas = []
     for a in view["areas"]:
         txt = a["light_text"] if a["light"] == "grey" else \
@@ -78,6 +115,8 @@ def build_sheets(view: dict) -> list:
                   _col("owner", L["col_owner"], 20), _col("example", L["col_example"], 60)]
     issue_rows = []
     for g in view["groups"] + view["not_checked"]:
+        if g["code"] not in keep:
+            continue
         ex = g["examples"][0] if g["examples"] else None
         issue_rows.append([
             {"t": g["sev_label"], "sev": g["sev"]}, {"t": g["code"], "sheet": sheet_of.get(g["code"])},

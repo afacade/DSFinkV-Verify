@@ -1,7 +1,7 @@
 ﻿# Starts the checker in the browser (this PC only). Closing this window stops it and deletes all uploads.
 $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
-$title = 'DSFinV-K Check'
+$title = 'SuperVerify'
 $Host.UI.RawUI.WindowTitle = "$title - đóng cửa sổ này để dừng / close this window to stop"
 
 function Test-Dsfv($exe, $pre) {

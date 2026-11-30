@@ -160,7 +160,7 @@ def build_result(source, ctx, closings, items, started) -> dict:
     ok = sum(1 for it in items if it.result is not None and it.result >= 0)
     return {
         "schema": "dsfv-result/1",
-        "tool": {"name": "dsfv", "version": __version__, "ruleset": "dsfinvk-2.x@1"},
+        "tool": {"name": "SuperVerify", "version": __version__, "ruleset": "dsfinvk-2.x@1"},
         "run": {"started": started.isoformat(), "profile": ctx.profile, "online_checks": False,
                 "timings": ctx.timings},
         "input": {"path": source.label, "sha256": _input_hash(source, ctx),

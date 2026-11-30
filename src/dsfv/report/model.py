@@ -287,7 +287,7 @@ def build_view(result: dict, lang: str) -> dict:
         "version": f"{inp.get('dsfinvk_version', '')} ({L['version_source'].get(inp.get('version_source'), inp.get('version_source', ''))})",
         "profile": L["profiles"].get(run.get("profile"), run.get("profile", "")),
         "online": L["online_no"],
-        "tool": f"{tool.get('name', 'dsfv')} {tool.get('version', '')} · {tool.get('ruleset', '')}",
+        "tool": f"{tool.get('name', 'SuperVerify')} {tool.get('version', '')} · {tool.get('ruleset', '')}",
         "generated": fmt_date(run.get("started"), lang) + " " + (run.get("started") or "")[11:16] + " UTC",
         "duration": f"{(run.get('timings') or {}).get('total', 0):.1f} s".replace(".", "," if lang == "vi" else "."),
         "sha256": inp.get("sha256", ""),

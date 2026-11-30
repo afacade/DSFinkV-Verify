@@ -1,7 +1,6 @@
-/* DSFinV-K Check on GitHub Pages: the checker engine. Runs Pyodide (CPython for WebAssembly) and the dsfv
+/* SuperVerify on GitHub Pages: the checker engine (an ES module worker). Runs Pyodide (CPython for WebAssembly) and the dsfv
    package in this Web Worker, so the page stays responsive while an export is checked.
    Messages are handled one after the other; while run() is busy, progress goes out as {type: "job"}. */
-"use strict";
 const CONFIG = /*CONFIG*/ {};
 
 const PACKAGES = ["micropip", "cryptography", "pyyaml", "jinja2", "markupsafe", "tzdata"];
@@ -16,8 +15,10 @@ self.dsfvNotify = (s) => {        // called from Python during run()
 
 async function init() {
   self.postMessage({ type: "status", stage: "runtime" });
-  importScripts(CONFIG.pyodide + "pyodide.js");
-  pyodide = await loadPyodide({ indexURL: CONFIG.pyodide });
+  const base = new URL(CONFIG.pyodide, self.location.href).href;   // hosted with the site: site/pyodide/
+  // Pyodide 314 runs only in module workers (pages.js starts this one with type: "module")
+  const { loadPyodide } = await import(base + "pyodide.mjs");
+  pyodide = await loadPyodide({ indexURL: base });
   self.postMessage({ type: "status", stage: "packages" });
   await pyodide.loadPackage(PACKAGES);
   const micropip = pyodide.pyimport("micropip");
@@ -89,7 +90,10 @@ async function handle(m) {
 }
 
 let chain = init().catch((e) => {
-  self.postMessage({ type: "fatal", error: String((e && e.message) || e).split("\n")[0] });
+  const lines = String((e && e.message) || e).split("\n").map((l) => l.trim()).filter(Boolean);
+  console.error(e);
+  const useful = lines.filter((l) => !l.startsWith("See ") && !l.startsWith("Traceback"));
+  self.postMessage({ type: "fatal", error: useful[useful.length - 1] || lines[0] || "error" });
   throw e;
 });
 self.onmessage = (ev) => { chain = chain.then(() => handle(ev.data)); chain.catch(() => {}); };

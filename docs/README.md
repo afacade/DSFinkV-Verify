@@ -1,4 +1,6 @@
-# DSFinV-K Verify — design & algorithm docs
+# SuperVerify — design & algorithm docs
+
+> **Name (30 Nov 2026):** the product is called **SuperVerify** everywhere users see it (app, reports, Windows launcher, GitHub Pages). The Python package and command stay `dsfv`.
 
 > **Main copy.** Copied from the claude.ai project "DSFinvK verify" (`dsfinvk-verify-docs/`) on 25 Nov 2026.
 > From now on edit the docs here, next to the code; upload changed files to the project if chats there should see them.
@@ -36,6 +38,7 @@ Main use: a restaurant checks its own cash-register data *before* a Kassennachsc
 | Code reference 1100–1699 | [codes/warnings-1100-1699.md](codes/warnings-1100-1699.md) |
 | Report files & layout (the summary error file), dashboard | [output/report.md](output/report.md) |
 | Browser app (`dsfv serve`) | [output/web.md](output/web.md) |
+| Browser app on GitHub Pages (no server) | [output/pages.md](output/pages.md) |
 | Translations, glossary DE / EN / VI | [output/i18n.md](output/i18n.md) |
 | Speed plan & targets | [project/performance.md](project/performance.md) |
 | Tests & parity with AV | [project/testing.md](project/testing.md) |

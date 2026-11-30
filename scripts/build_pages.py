@@ -1,21 +1,25 @@
-"""Build the GitHub Pages site: DSFinV-K Check in the browser, with no server (see docs/output/pages.md).
+"""Build the GitHub Pages site: SuperVerify in the browser, with no server (see docs/output/pages.md).
 
     python scripts/build_pages.py            # → site/  (deployed by .github/workflows/pages.yml)
     python scripts/build_pages.py --serve    # build, then serve site/ on http://127.0.0.1:8000 to try it
 
 The site is static: the page and app.js (the same front end as `dsfv serve`), pages.js (the transport) and
-worker.js, which loads Pyodide from the jsDelivr CDN and installs three wheels from site/wheels/: dsfv itself and
-the two pure-Python dependencies Pyodide does not ship (XlsxWriter, defusedxml). cryptography, PyYAML, Jinja2 and
-tzdata come with Pyodide. Third-party wheels are downloaded here and never committed to Git.
+worker.js, which starts Pyodide from site/pyodide/ (hosted with the site, nothing from other servers) and installs
+three wheels from site/wheels/: dsfv itself and the two pure-Python dependencies Pyodide does not ship (XlsxWriter,
+defusedxml). cryptography, PyYAML, Jinja2 and tzdata come with Pyodide. Everything is downloaded at build time
+(cached in .cache/) and never committed to Git.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import shutil
 import subprocess
 import sys
+import tarfile
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,16 +28,68 @@ PAGES = ROOT / "pages"
 STATIC = SRC / "dsfv" / "web" / "static"
 
 # Pyodide 314.x = CPython 3.14; it ships cryptography 47, PyYAML, Jinja2, MarkupSafe and tzdata.
+# It is hosted on the site itself (site/pyodide/), so the page loads nothing from other servers:
+# the runtime comes from the npm package, the package wheels from the Pyodide CDN (checked against the
+# sha256 in pyodide-lock.json). Downloads are cached in .cache/pyodide/.
 PYODIDE = "314.0.8"
-PYODIDE_URL = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE}/full/"
+PYODIDE_NPM = f"https://registry.npmjs.org/pyodide/-/pyodide-{PYODIDE}.tgz"
+PYODIDE_CDN = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE}/full/"
+CORE = ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
+PY_PACKAGES = ("micropip", "cryptography", "pyyaml", "jinja2", "markupsafe", "tzdata")   # + their dependencies
 PURE_DEPS = ("XlsxWriter", "defusedxml")
+CACHE = ROOT / ".cache" / "pyodide" / PYODIDE
 
 CSP = ("default-src 'self'; "
        # inline script: the dashboard and report pages, shown as blob: documents, inherit this policy
-       f"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; "
+       "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob:; "
-       "worker-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; "
-       "form-action 'none'")
+       "worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
+
+
+def fetch(url: str) -> bytes:
+    print("  get", url)
+    with urllib.request.urlopen(url, timeout=120) as r:
+        return r.read()
+
+
+def cached(name: str, url: str, sha256: str | None = None) -> bytes:
+    p = CACHE / name
+    if p.exists():
+        data = p.read_bytes()
+    else:
+        data = fetch(url)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+    if sha256 and hashlib.sha256(data).hexdigest() != sha256:
+        p.unlink(missing_ok=True)
+        raise SystemExit(f"{name}: sha256 does not match pyodide-lock.json")
+    return data
+
+
+def pyodide(dest: Path) -> list:
+    """Copy the Pyodide runtime and the packages the checker needs into dest. Returns the file names."""
+    dest.mkdir(parents=True)
+    tgz = cached(f"pyodide-{PYODIDE}.tgz", PYODIDE_NPM)
+    with tarfile.open(fileobj=io.BytesIO(tgz), mode="r:gz") as t:
+        for name in CORE:
+            (dest / name).write_bytes(t.extractfile(f"package/{name}").read())
+    lock = json.loads((dest / "pyodide-lock.json").read_text(encoding="utf-8"))
+    pkgs = {k.lower(): v for k, v in lock["packages"].items()}
+    need, todo = set(), [p.lower() for p in PY_PACKAGES]
+    while todo:
+        n = todo.pop()
+        if n in need:
+            continue
+        if n not in pkgs:
+            raise SystemExit(f"Pyodide {PYODIDE} has no package {n}")
+        need.add(n)
+        todo += [d.lower() for d in pkgs[n].get("depends", [])]
+    files = list(CORE)
+    for n in sorted(need):
+        fn = pkgs[n]["file_name"]
+        (dest / fn).write_bytes(cached(fn, PYODIDE_CDN + fn, pkgs[n].get("sha256")))
+        files.append(fn)
+    return files
 
 
 def run(*cmd):
@@ -67,6 +123,9 @@ def build(out: Path) -> None:
         h.update(p.read_bytes())
     build_id = h.hexdigest()[:12]
 
+    print("pyodide")
+    pyo_files = pyodide(out / "pyodide")
+
     print("page")
     strings = {}
     for lg in LANGS:
@@ -87,7 +146,7 @@ def build(out: Path) -> None:
     shutil.copyfile(STATIC / "app.css", out / "app.css")
     shutil.copyfile(PAGES / "pages.js", out / "pages.js")
     worker = (PAGES / "worker.js").read_text(encoding="utf-8")
-    worker_cfg = {"pyodide": PYODIDE_URL, "version": __version__,
+    worker_cfg = {"pyodide": "pyodide/", "version": __version__,
                   "wheels": [f"wheels/{n}?v={build_id}" for n in names]}
     marker = "/*CONFIG*/ {}"
     if marker not in worker:
@@ -97,6 +156,8 @@ def build(out: Path) -> None:
     print(f"site built in {out} (dsfv {__version__}, Pyodide {PYODIDE}, build {build_id})")
     for n in names:
         print("  wheels/" + n)
+    size = sum((out / "pyodide" / f).stat().st_size for f in pyo_files)
+    print(f"  pyodide/: {len(pyo_files)} files, {size / 1e6:.1f} MB")
 
 
 def main(argv=None) -> int:

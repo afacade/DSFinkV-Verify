@@ -1,4 +1,4 @@
-/* DSFinV-K Check — browser front end for `dsfv serve`. No libraries; every text from an export is set as text.
+/* SuperVerify — browser front end for `dsfv serve`. No libraries; every text from an export is set as text.
    The GitHub Pages build sets DSFV.transport (pages/pages.js): the same API answered by Python in a Web Worker,
    with files read in place instead of uploaded, and downloads / report pages as blob URLs. */
 (() => {

@@ -181,7 +181,7 @@ def test_zip_of_zips_flow(client, export_dir):
 
     st, sh = client.json("GET", f"/api/jobs/{jid}/exports/0/sheets?lang=en")
     assert st == 200 and sh["sheets"][0]["id"] == "summary"
-    assert any(s["id"] == "code-9908" for s in sh["sheets"])
+    assert not any(s["id"] == "code-9908" for s in sh["sheets"])     # 9000s are not in the findings file
     st, one = client.json("GET", f"/api/jobs/{jid}/exports/0/sheets/closings?lang=vi")
     assert st == 200 and len(one["tables"][0]["rows"]) == 4
 

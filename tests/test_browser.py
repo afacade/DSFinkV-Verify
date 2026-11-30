@@ -73,7 +73,7 @@ def test_folder_flow(tmp_path, export_dir):
         st, ctype, data, fname = app.api("GET", f"{base}/files/{name}")
         assert st == 200 and isinstance(data, bytes) and data and fname == name
     st, ctype, data, fname = app.api("GET", f"{base}/zip")
-    assert st == 200 and ctype == "application/zip" and fname.startswith("dsfv_")
+    assert st == 200 and ctype == "application/zip" and fname.startswith("SuperVerify_")
     assert sorted(zipfile.ZipFile(io.BytesIO(data)).namelist()) == sorted(e["files"])
     assert not os.path.exists(app.upload_dir(job["id"])) or not os.listdir(app.upload_dir(job["id"]))
 

@@ -4,7 +4,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 Add-Type -AssemblyName System.Windows.Forms
 $root = Split-Path -Parent $PSScriptRoot
 $wheels = Join-Path $root 'wheels'
-$title = 'DSFinV-K Check'
+$title = 'SuperVerify'
 $log = Join-Path $root 'install-log.txt'
 try { Start-Transcript -Path $log -Force | Out-Null } catch {}
 
@@ -60,13 +60,14 @@ if ($LASTEXITCODE -ne 0) {
 
 try {
     $ws = New-Object -ComObject WScript.Shell
-    $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'DSFinV-K Check.lnk'))
-    $lnk.TargetPath = Join-Path $root 'DSFinV-K Check.bat'
+    Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DSFinV-K Check.lnk') -ErrorAction SilentlyContinue   # old name
+    $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'SuperVerify.lnk'))
+    $lnk.TargetPath = Join-Path $root 'SuperVerify.bat'
     $lnk.WorkingDirectory = $root
     $lnk.IconLocation = "$env:SystemRoot\System32\shell32.dll,22"
     $lnk.Save()
-    $sc = "`nĐã tạo biểu tượng ""DSFinV-K Check"" trên Desktop.`nA ""DSFinV-K Check"" shortcut is on the desktop."
+    $sc = "`nĐã tạo biểu tượng ""SuperVerify"" trên Desktop.`nA ""SuperVerify"" shortcut is on the desktop."
 } catch { $sc = '' }
 
-$how = "`n`nNhấp đúp ""DSFinV-K Check"" để mở công cụ trong trình duyệt.`nDouble-click ""DSFinV-K Check"" to open the checker in your browser."
+$how = "`n`nNhấp đúp ""SuperVerify"" để mở công cụ trong trình duyệt.`nDouble-click ""SuperVerify"" to open the checker in your browser."
 [System.Windows.Forms.MessageBox]::Show("Cài đặt xong. / Installed.$sc$how", $title, 'OK', 'Information') | Out-Null

@@ -79,7 +79,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = _Parser(prog="dsfv", description="Check a DSFinV-K cash register export and write a "
+    p = _Parser(prog="dsfv", description="SuperVerify: check a DSFinV-K cash register export and write a "
                                 "summary error report in Vietnamese and English.")
     p.add_argument("--version", action="version", version=f"dsfv {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)

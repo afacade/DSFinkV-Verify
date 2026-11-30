@@ -1,10 +1,10 @@
-/* DSFinV-K Check on GitHub Pages: the transport app.js uses instead of the local server (DSFV.transport).
+/* SuperVerify on GitHub Pages: the transport app.js uses instead of the local server (DSFV.transport).
    Python (dsfv.web.browser) runs in worker.js; this side only passes messages, keeps the latest progress so the
    page can poll while Python is busy, and turns downloads and report pages into blob URLs. */
 (() => {
   "use strict";
   const D = window.DSFV;
-  const worker = new Worker("worker.js?v=" + encodeURIComponent(D.build));
+  const worker = new Worker("worker.js?v=" + encodeURIComponent(D.build), { type: "module" });
   let seq = 0;
   const waiting = new Map();
   let ready = false;

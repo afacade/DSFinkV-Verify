@@ -1,13 +1,13 @@
-﻿DSFinV-K Check — kiểm tra dữ liệu máy tính tiền trước khi cơ quan thuế kiểm tra
+﻿SuperVerify — kiểm tra dữ liệu máy tính tiền trước khi cơ quan thuế kiểm tra
 ================================================================================
 
 CÀI ĐẶT (một lần)
 1. Cài Python 3.10 trở lên từ https://www.python.org/downloads/windows/
    (khi cài, đánh dấu "Add python.exe to PATH").
-2. Nhấp đúp "Install (run once).bat". Biểu tượng "DSFinV-K Check" sẽ xuất hiện trên Desktop.
+2. Nhấp đúp "Install (run once).bat". Biểu tượng "SuperVerify" sẽ xuất hiện trên Desktop.
 
 KIỂM TRA TRONG TRÌNH DUYỆT
-1. Nhấp đúp "DSFinV-K Check". Một cửa sổ đen mở ra, rồi trình duyệt mở trang kiểm tra.
+1. Nhấp đúp "SuperVerify". Một cửa sổ đen mở ra, rồi trình duyệt mở trang kiểm tra.
    Giữ cửa sổ đen mở trong khi dùng.
 2. Kéo thả file .zip hoặc thư mục bản xuất vào trang (hoặc bấm "Chọn tệp zip" / "Chọn thư mục").
    File .zip tải từ Google Drive chứa nhiều bản xuất cũng được: mỗi bản xuất được kiểm tra riêng.
@@ -18,7 +18,7 @@ KIỂM TRA TRONG TRÌNH DUYỆT
 Dữ liệu chỉ nằm trên máy này: trang chỉ mở được trên chính máy này (127.0.0.1), không gửi đi đâu.
 
 KIỂM TRA NHANH KHÔNG CẦN TRÌNH DUYỆT
-Kéo file .zip / thư mục bản xuất thả lên biểu tượng "DSFinV-K Check".
+Kéo file .zip / thư mục bản xuất thả lên biểu tượng "SuperVerify".
 Báo cáo được lưu trong thư mục "Reports" cạnh công cụ.
 
 ---
@@ -26,10 +26,10 @@ Báo cáo được lưu trong thư mục "Reports" cạnh công cụ.
 INSTALL (once)
 1. Install Python 3.10 or newer from https://www.python.org/downloads/windows/
    (tick "Add python.exe to PATH").
-2. Double-click "Install (run once).bat". A "DSFinV-K Check" shortcut appears on the desktop.
+2. Double-click "Install (run once).bat". A "SuperVerify" shortcut appears on the desktop.
 
 CHECK IN THE BROWSER
-1. Double-click "DSFinV-K Check". A black window opens, then the checker opens in your browser.
+1. Double-click "SuperVerify". A black window opens, then the checker opens in your browser.
    Keep the black window open while you use it.
 2. Drop the export's .zip or folder on the page (or use "Choose zip file" / "Choose folder").
    A Google Drive download holding several exports is fine: each export is checked separately.
@@ -40,7 +40,7 @@ CHECK IN THE BROWSER
 Data stays on this PC: the page only opens on this computer (127.0.0.1) and nothing is sent anywhere.
 
 QUICK CHECK WITHOUT THE BROWSER
-Drag the .zip / export folder onto the "DSFinV-K Check" shortcut.
+Drag the .zip / export folder onto the "SuperVerify" shortcut.
 Reports are saved in the "Reports" folder next to the tool.
 
 Updating: unzip the new version over this folder and run "Install (run once).bat" again.

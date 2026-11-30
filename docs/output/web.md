@@ -7,7 +7,7 @@ own PC**, for the owner and the team. A shared server (option 2) is not built.
 ## Decisions
 | Question | Decision |
 |---|---|
-| Where it runs | on the user's own PC, started by double-clicking *DSFinV-K Check* (Windows) or `dsfv serve` |
+| Where it runs | on the user's own PC, started by double-clicking *SuperVerify* (Windows) or `dsfv serve` |
 | Who can open it | only that PC: binds 127.0.0.1 |
 | History | none. Checks are listed only while the server runs; closing the window deletes uploads and results. To see a check again, run it again |
 | Languages | vi (default) and en, switch in the header; reports are rendered in both |
@@ -66,7 +66,7 @@ same JSON. The XLSX output was compared cell by cell, format by format and width
 | Caching | `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
 
 ## Windows
-`DSFinV-K Check.bat`: double-click → `tools/start_web.ps1` → `python -m dsfv serve` in a console window
+`SuperVerify.bat`: double-click → `tools/start_web.ps1` → `python -m dsfv serve` in a console window
 ("close this window to stop") and the default browser opens. Dragging an export onto the shortcut still runs
 the quick check without the browser (`tools/run_check.ps1`, reports in `Reports/`). If port 8765 is busy, a
 free port is used and printed.

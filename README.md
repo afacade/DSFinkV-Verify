@@ -1,4 +1,7 @@
-# dsfv — DSFinV-K export checker (vi / en)
+# SuperVerify — DSFinV-K export checker (vi / en)
+
+The Python package and the command line tool are called `dsfv` (`pip install`, `dsfv check`, `dsfv serve`);
+everything a user sees is called **SuperVerify**.
 
 Checks a restaurant's DSFinV-K cash register export the way a tax auditor's software would, before a
 Kassennachschau or Außenprüfung, and writes a summary error report and a dashboard in **Vietnamese and English**.
@@ -19,7 +22,7 @@ are additional audit checks (missing closings, duplicate signature counters, clo
 | `src/dsfv/web/browser.py`, `pages/` | the same app on **GitHub Pages**, with no server: the checker runs in the browser tab (Pyodide) |
 | `src/dsfv/exports.py` | finds every export in the input, including zips inside a zip (Google Drive downloads) |
 | `tests/` | tests (`pytest`) |
-| `windows/` | what restaurants get: launcher `DSFinV-K Check.bat`, `Install (run once).bat`, `tools/*.ps1`, README in vi / en |
+| `windows/` | what restaurants get: launcher `SuperVerify.bat`, `Install (run once).bat`, `tools/*.ps1`, README in vi / en |
 | `scripts/build_pages.py`, `.github/workflows/pages.yml` | build the GitHub Pages site into `site/` and publish it on every push to `main` |
 | `scripts/build_release.py` | builds the Windows release zip (dsfv wheel + all dependency wheels for Python 3.10–3.14) |
 | `docs/` | design and algorithm docs, code reference, field dictionary (start at `docs/README.md`) |
@@ -53,7 +56,7 @@ come from the browser cache. Closing or reloading the tab discards everything.
 dsfv serve                      # opens http://127.0.0.1:8765/ ; --port, --no-browser, --lang en
 ```
 
-On Windows: double-click **DSFinV-K Check** (see `windows/README - Đọc trước.txt`).
+On Windows: double-click **SuperVerify** (see `windows/README - Đọc trước.txt`).
 
 1. Drop a `.zip` or a folder on the page, or use *Choose zip file* / *Choose folder*. The page shows what was
    selected (name, ZIP or folder, number of files, size) before anything is uploaded.
@@ -149,10 +152,10 @@ checks, QR codes, EC-Schnorr (`ecsdsa-plain-*`) signatures, archives nested more
 ## Windows release
 
 ```
-python scripts/build_release.py        # → dist/DSFinV-K Check <version>.zip
+python scripts/build_release.py        # → dist/SuperVerify <version>.zip
 ```
 
-The zip holds the folder `DSFinV-K Check` with `wheels/` (dsfv + every dependency for Python 3.10–3.14 on
+The zip holds the folder `SuperVerify` with `wheels/` (dsfv + every dependency for Python 3.10–3.14 on
 Windows), so `Install (run once).bat` works offline. To update a PC that already has the tool, unzip the new
 version over the old folder (or just copy the new `dsfv-<version>-py3-none-any.whl` into `wheels/`) and run
 `Install (run once).bat` again: it installs the newest dsfv wheel found there.

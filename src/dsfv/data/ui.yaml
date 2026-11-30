@@ -99,6 +99,8 @@ en:
   risk_explained: "High — cause found, fixable in the export"
   owner: {POS: "POS vendor", OWN: "Owner", TSE: "TSE vendor", ENV: "Network / computer", DEV: "Tool support", TAX: "Tax advisor"}
   sheet_summary: "Summary"
+  findings_scope: "In this file"
+  findings_scope_text: "Errors only (codes below {max}) that occur at least {min} times. Not listed here: {n} findings in {codes} codes (warnings 1000+, audit checks 9000+, rare errors); they are in the HTML report and result.json."
   sheet_findings: "Findings"
   sheet_closings: "Closings"
   sheet_tse: "TSE & certificates"
@@ -157,7 +159,7 @@ en:
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     weekdays: ["Mon", "", "Wed", "", "Fri", "", ""]
   web:
-    app_title: "DSFinV-K Check"
+    app_title: "SuperVerify"
     new_check: "New check"
     checks_session: "Checks in this session"
     none_yet: "No checks yet."
@@ -180,7 +182,7 @@ en:
     profile_lenient: "Lenient: small format slips count as warnings"
     profile_quick: "Quick: no TSE signatures, no certificates"
     start: "Upload and check"
-    privacy: "Everything stays on this computer. Uploads and results are deleted when you close the DSFinV-K Check window."
+    privacy: "Everything stays on this computer. Uploads and results are deleted when you close the SuperVerify window."
     uploaded_title: "Uploaded"
     uploading: "Uploading… {done} of {total}"
     state_uploading: "Uploading…"
@@ -242,7 +244,7 @@ en:
     dl_json: "result.json (to re-render reports later)"
     language: "Language"
     delete: "Delete"
-    server_gone: "The DSFinV-K Check window was closed, so this page cannot work any more. Start DSFinV-K Check again."
+    server_gone: "The SuperVerify window was closed, so this page cannot work any more. Start SuperVerify again."
     error: "Error"
     nothing_selected: "Choose a zip file or a folder first."
     one_at_a_time: "Drop one zip file or one folder at a time."
@@ -360,6 +362,8 @@ vi:
   risk_explained: "Cao — đã tìm ra nguyên nhân, có thể sửa trong bản xuất"
   owner: {POS: "Nhà cung cấp máy tính tiền", OWN: "Chủ nhà hàng", TSE: "Nhà sản xuất TSE", ENV: "Mạng / máy tính", DEV: "Hỗ trợ công cụ", TAX: "Cố vấn thuế"}
   sheet_summary: "Tóm tắt"
+  findings_scope: "Trong tệp này"
+  findings_scope_text: "Chỉ các lỗi (mã dưới {max}) xuất hiện từ {min} lần trở lên. Không liệt kê ở đây: {n} phát hiện thuộc {codes} mã (cảnh báo 1000+, kiểm tra bổ sung 9000+, lỗi ít gặp); xem trong báo cáo HTML và result.json."
   sheet_findings: "Chi tiết"
   sheet_closings: "Khóa sổ"
   sheet_tse: "TSE & chứng thư"
@@ -418,7 +422,7 @@ vi:
     months: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"]
     weekdays: ["T2", "", "T4", "", "T6", "", ""]
   web:
-    app_title: "DSFinV-K Check"
+    app_title: "SuperVerify"
     new_check: "Kiểm tra mới"
     checks_session: "Các lần kiểm tra trong phiên này"
     none_yet: "Chưa có lần kiểm tra nào."
@@ -441,7 +445,7 @@ vi:
     profile_lenient: "Nới lỏng: lỗi định dạng nhỏ chỉ tính là cảnh báo"
     profile_quick: "Nhanh: không kiểm tra chữ ký TSE và chứng thư"
     start: "Tải lên và kiểm tra"
-    privacy: "Mọi dữ liệu chỉ nằm trên máy tính này. Dữ liệu tải lên và kết quả sẽ bị xóa khi bạn đóng cửa sổ DSFinV-K Check."
+    privacy: "Mọi dữ liệu chỉ nằm trên máy tính này. Dữ liệu tải lên và kết quả sẽ bị xóa khi bạn đóng cửa sổ SuperVerify."
     uploaded_title: "Đã tải lên"
     uploading: "Đang tải lên… {done} / {total}"
     state_uploading: "Đang tải lên…"
@@ -503,7 +507,7 @@ vi:
     dl_json: "result.json (để tạo lại báo cáo sau)"
     language: "Ngôn ngữ"
     delete: "Xóa"
-    server_gone: "Cửa sổ DSFinV-K Check đã đóng nên trang này không dùng được nữa. Hãy mở lại DSFinV-K Check."
+    server_gone: "Cửa sổ SuperVerify đã đóng nên trang này không dùng được nữa. Hãy mở lại SuperVerify."
     error: "Lỗi"
     nothing_selected: "Hãy chọn tệp zip hoặc thư mục trước."
     one_at_a_time: "Mỗi lần chỉ thả một tệp zip hoặc một thư mục."

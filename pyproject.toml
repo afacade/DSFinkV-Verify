@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dsfv"
 version = "0.3.0"
-description = "Checks DSFinV-K cash register exports before a tax inspection and writes a summary error report in Vietnamese and English."
+description = "SuperVerify: checks DSFinV-K cash register exports before a tax inspection and writes a summary error report in Vietnamese and English."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **New name: SuperVerify** (was "DSFinV-K Check") in the app, the browser tab, reports (`tool` in result.json),
+  the Windows launcher `SuperVerify.bat`, the desktop shortcut (the old one is removed on install), the release
+  folder and zip, the all-files download `SuperVerify_<name>_<period>.zip`, README and docs. The Python package and
+  the command stay `dsfv`.
+- **Findings file** (XLSX, the browser's Findings tab, findings CSV) lists only errors with codes below 1000
+  that occur at least 5 times; warnings 1000+, audit checks 9000+ and rarer errors are left out. A line "In this
+  file" on the summary says how many findings were left out. The verdict, area lights, HTML report, dashboard,
+  summary CSV and result.json still use every finding. Rule: `report/sheets.py` (`FINDINGS_MAX_CODE`,
+  `FINDINGS_MIN_COUNT`).
+- **GitHub Pages:** Pyodide is now hosted with the site (`site/pyodide/`, downloaded at build time and checked
+  against pyodide-lock.json), so the page loads nothing from other servers. Fixes "Failed to execute
+  'importScripts'" when the jsDelivr CDN is blocked.
 - **GitHub Pages build**: the browser app with no server and nothing to install. Pyodide runs the `dsfv` package
   in a Web Worker (`src/dsfv/web/browser.py`, `pages/`); files are read in place (WORKERFS) and never uploaded;
   downloads and report pages are blob URLs. Same page and `app.js` as `dsfv serve` (a transport hook), same JSON.

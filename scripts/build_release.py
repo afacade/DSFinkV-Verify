@@ -1,6 +1,6 @@
-"""Build the Windows release folder "DSFinV-K Check" and its zip, as shipped to restaurants.
+"""Build the Windows release folder "SuperVerify" and its zip, as shipped to restaurants.
 
-    python scripts/build_release.py                 # → dist/DSFinV-K Check <version>.zip
+    python scripts/build_release.py                 # → dist/SuperVerify <version>.zip
     python scripts/build_release.py --no-download   # only the dsfv wheel (offline; copy the other wheels yourself)
 
 The release works offline on the restaurant's PC: install.ps1 runs `pip install --no-index --find-links wheels dsfv`,
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHONS = ("3.10", "3.11", "3.12", "3.13", "3.14")
-FOLDER = "DSFinV-K Check"
+FOLDER = "SuperVerify"
 
 
 def version() -> str:

@@ -1,4 +1,4 @@
-# Browser app on GitHub Pages — added 30 Nov 2026
+# SuperVerify on GitHub Pages — added 30 Nov 2026
 
 The browser app of `dsfv serve` (output/web.md) as a **static site**: no server, nothing to install. The `dsfv`
 package runs **inside the browser tab** with Pyodide (CPython compiled to WebAssembly). This is option 3 of the
@@ -9,11 +9,11 @@ browser plan: easier than each person installing Python (option 1), and no custo
 | Question | Decision |
 |---|---|
 | Engine | the same `dsfv` package, unchanged, in Pyodide **314.0.8** (CPython 3.14; ships `cryptography` 47, PyYAML, Jinja2, MarkupSafe, tzdata). No JavaScript port of the checks |
-| Where Python runs | a dedicated Web Worker (`worker.js`), so the page stays responsive during a check |
+| Where Python runs | a dedicated **module** Web Worker (`worker.js`, `new Worker(…, {type: "module"})`), so the page stays responsive during a check. Pyodide 314 refuses classic workers ("Classic web workers are not supported"); the first deploy used one and failed with "Failed to execute 'importScripts'" |
 | Front end | the same `index` markup, `app.js` and `app.css` as `dsfv serve`. `app.js` uses `DSFV.transport` when it is set (Pages) and the HTTP API otherwise |
 | Files | never uploaded. The worker mounts the picked `File` objects read-only (Emscripten WORKERFS) at the job's upload folder; Python reads slices only when it needs them. If WORKERFS is missing, the files are copied into memory |
 | Downloads, report, dashboard | made in the worker, handed to the page as bytes, shown as `blob:` URLs |
-| Dependencies | Pyodide from the jsDelivr CDN; `dsfv`, XlsxWriter and defusedxml wheels from the site itself (`wheels/`) |
+| Dependencies | everything from the site itself: Pyodide in `pyodide/` (runtime from the npm package, the 9 package wheels it needs from the Pyodide CDN at build time, each checked against the sha256 in `pyodide-lock.json`), `dsfv`, XlsxWriter and defusedxml in `wheels/`. Changed on 30 Nov 2026: loading Pyodide from jsDelivr at run time failed for a user ("Failed to execute 'importScripts'"), and blockers, antivirus and company networks can block CDNs |
 | History | none, as in `dsfv serve`: closing or reloading the tab discards everything |
 | Languages | vi (default) and en. `ui.yaml` `web.pages_<key>` replaces `web.<key>` on this build (privacy note, "Reading files" instead of "Uploading", engine messages) |
 
@@ -37,25 +37,26 @@ worker.js ── Pyodide ── dsfv.web.browser.BrowserApp (subclass of server.
 
 ## Build and deploy
 - `python scripts/build_pages.py` → `site/` (git-ignored): `index.html`, `config.js`, `app.js`, `app.css`,
-  `pages.js`, `worker.js` (with the Pyodide URL and wheel list filled in), `wheels/*.whl`, `.nojekyll`.
+  `pages.js`, `worker.js` (with the wheel list filled in), `wheels/*.whl`, `pyodide/` (runtime + packages, about
+  25 MB), `.nojekyll`. Downloads are cached in `.cache/pyodide/<version>/` (git-ignored).
   A build id (hash of everything served) is added as `?v=` to every file so browsers never mix two builds.
 - `--serve` serves `site/` on http://127.0.0.1:8000 to try it.
 - `.github/workflows/pages.yml`: on push to `main` → `pytest` → build → deploy with `actions/deploy-pages`.
   One-time: Settings → Pages → Source: **GitHub Actions**. GitHub Pages on a private repository needs a paid plan.
-- To update Pyodide: change `PYODIDE` in `build_pages.py` and check that `pyodide-lock.json` of that version
-  still lists `cryptography`, `pyyaml`, `jinja2`, `markupsafe`, `tzdata`, `micropip`.
+- To update Pyodide: change `PYODIDE` in `build_pages.py`. The build stops if that version's `pyodide-lock.json`
+  lacks one of `PY_PACKAGES` or a wheel's sha256 does not match.
 
 ## Security
 | Risk | Guard |
 |---|---|
-| Customer data leaving the computer | no upload, no server; the only network requests are the CDN (Pyodide) and the site's own files |
+| Customer data leaving the computer | no upload, no server; the only network requests are the site's own files |
 | Script in the export data | as in `dsfv serve`: DOM built with `textContent`, reports Jinja-autoescaped |
-| Third-party script | CSP (meta): scripts only from the site and `cdn.jsdelivr.net`, `connect-src` the same, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. `'unsafe-inline'` stays for scripts because the dashboard and report are blob documents with inline script and inherit the page's policy. `frame-ancestors` cannot be set with a meta tag on GitHub Pages |
+| Third-party script | none: CSP (meta) allows scripts and connections only to the site itself (`'self'`), `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. `'unsafe-inline'` stays for scripts because the dashboard and report are blob documents with inline script and inherit the page's policy. `frame-ancestors` cannot be set with a meta tag on GitHub Pages |
 | Upload paths | the same `safe_rel()` as the server; duplicate cleaned paths are skipped |
 
 ## Limits
-- First visit downloads about 30 MB (Pyodide + cryptography). It needs internet then; later visits load from the
-  browser cache.
+- First visit downloads about 25 MB (Pyodide + cryptography) from the site. Later visits load from the browser
+  cache.
 - Single core: signatures are verified one after the other (no process pool in the browser), and WebAssembly is
   slower than native Python. Expect a one-year export to take several times longer than `dsfv check` on the same PC.
 - Memory: a 32-bit WebAssembly process, at most about 2–4 GB depending on the browser. Picked files are not
@@ -72,4 +73,8 @@ worker.js ── Pyodide ── dsfv.web.browser.BrowserApp (subclass of server.
   card, export row, dashboard iframe (blob, sized to content) and its report link, findings sheets and grid,
   all 12 downloads incl. xlsx and zip with the right names, report in a new tab, VI / EN switch, delete, engine
   that fails to load (message, Start shows the error, banner). No console errors.
-- Still to do on the live site: the real Pyodide worker (loading, WORKERFS, a large export, timing).
+- 30 Nov 2026, self-hosted Pyodide in headless Chrome (package wheels replaced by empty files, the CDN was not
+  reachable from the build machine): the module worker imports `pyodide/pyodide.mjs`, Python starts, every
+  package wheel is requested from `site/pyodide/`. The stand-in worker run above was repeated as a module worker.
+- Still to do on the live site: the full Pyodide worker with real wheels (cryptography, WORKERFS, a large export,
+  timing).

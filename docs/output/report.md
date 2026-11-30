@@ -28,15 +28,23 @@ code** (file, line, Z_NR, closing date, BON_ID, POS_ZEILE, receipt date & time, 
 cause), Closings, TSE & certificates, Run info. The single "Findings" sheet of the plan below became one sheet
 per code.
 
+**What the findings file lists (since 30 Nov 2026):** only **errors with codes below 1000 that occur at least 5
+times** (`sheets.in_findings_file`; `FINDINGS_MAX_CODE = 1000`, `FINDINGS_MIN_COUNT = 5`). Warnings 1000+, audit
+checks 9000+ and errors found 1–4 times are left out of the code sheets, the summary's issue table and
+`findings_<…>.csv`. The count per code is the true number from `stats.findings_by_code`, not the capped row
+count. The summary sheet keeps the full verdict and area lights and adds a line "In this file" / "Trong tệp này"
+with the number of findings and codes left out. The HTML report, dashboard, `summary_<…>.csv` and result.json
+still list everything. Asked for after the hand-trimmed Myly Wok files (`…_vi_rut-gon.xlsx`, `…_en_short.xlsx`).
+
 ## Files per run
 | File | For | Content |
 |---|---|---|
 | `result.json` | machines, re-rendering, parity tests | every finding, language-neutral (schema below) |
 | `dashboard_<name>_<from>-<to>_<lang>.html` | owner, at a glance | **dashboard** (section below); button to the report (since 0.2.2) |
 | `report_<name>_<from>-<to>_<lang>.html` | owner, tax advisor | **summary error report**: verdict, top issues, per-closing table; printable (PDF in v1.3); link to the dashboard at the top |
-| `findings_<name>_<from>-<to>_<lang>.xlsx` | tax advisor, POS vendor | sheet 1 = the same summary; then all detail |
+| `findings_<name>_<from>-<to>_<lang>.xlsx` | tax advisor, POS vendor | sheet 1 = the same summary; then one sheet per error code (codes < 1000, ≥ 5 findings, see above) |
 | `summary_<lang>.csv` | quick import | one row per grouped issue |
-| `findings_<lang>.csv` | POS vendor | one row per finding (UTF-8 with BOM so Excel shows "ệ, ü" correctly) |
+| `findings_<lang>.csv` | POS vendor | one row per finding of the codes in the XLSX (UTF-8 with BOM so Excel shows "ệ, ü" correctly) |
 | `dsfv-<timestamp>.log` | support | run log |
 
 Default languages: `vi` and `en` (one file set each). `de` optional. `dsfv render result.json --lang de` re-renders without re-checking.

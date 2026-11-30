@@ -60,7 +60,11 @@ def test_code_sheets_match_findings(view, result):
     per_code = {}
     for f in result["findings"]:
         per_code[f["code"]] = per_code.get(f["code"], 0) + 1
-    assert {s["code"]: len(s["tables"][0]["rows"]) for s in code_sheets} == per_code
+    # the findings file lists errors below 1000 found at least 5 times, every row of them
+    expected = {c: n for c, n in per_code.items() if c < 1000 and n >= 5}
+    assert expected, "the fixture must have at least one code that is kept"
+    assert {s["code"]: len(s["tables"][0]["rows"]) for s in code_sheets} == expected
+    assert any(c >= 1000 or n < 5 for c, n in per_code.items()), "and at least one that is left out"
     sev_order = [s["sev"] for s in code_sheets]
     assert sev_order == sorted(sev_order, key="EWI".index)          # errors first, then warnings, then notes
 
@@ -122,3 +126,26 @@ def test_no_formulas_in_xlsx(tmp_path, result):
         for row in ws.iter_rows():
             for c in row:
                 assert c.data_type != "f", (ws.title, c.coordinate, c.value)
+
+
+def test_findings_file_scope(view, result, tmp_path):
+    """Summary issue list, code sheets and findings CSV all follow sheets.in_findings_file; the summary says so."""
+    from dsfv.report import csvout
+    from dsfv.report.sheets import FINDINGS_MAX_CODE, FINDINGS_MIN_COUNT, code_counts, in_findings_file
+    counts = code_counts(view)
+    assert in_findings_file(503, FINDINGS_MIN_COUNT) and not in_findings_file(503, FINDINGS_MIN_COUNT - 1)
+    assert not in_findings_file(FINDINGS_MAX_CODE, 99) and not in_findings_file(9510, 99)
+    sheets = build_sheets(view)
+    t = sheets[0]["tables"][0]
+    j = [c["key"] for c in t["columns"]].index("code")
+    listed = {r[j]["t"] for r in t["rows"]}
+    assert listed and all(in_findings_file(c, counts[c]) for c in listed)
+    scope = dict(sheets[0]["info"])[view["L"]["findings_scope"]]
+    left = sum(n for c, n in counts.items() if not in_findings_file(c, n))
+    assert str(left) in scope and "{" not in scope
+    p = tmp_path / "f.csv"
+    csvout.write_findings(view, str(p))
+    rows = p.read_text(encoding="utf-8-sig").splitlines()[1:]
+    assert len(rows) == sum(n for c, n in counts.items() if in_findings_file(c, n))
+    # the verdict still comes from every finding
+    assert sheets[0]["verdict"]["light"] == view["overall"]

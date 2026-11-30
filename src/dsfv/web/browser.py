@@ -179,7 +179,7 @@ class BrowserApp(App):
                     for n in es.files:
                         z.write(os.path.join(es.out, n), n)
             with open(zpath, "rb") as fh:
-                return 200, "application/zip", fh.read(), f"dsfv_{stem(es.result)}.zip"
+                return 200, "application/zip", fh.read(), f"SuperVerify_{stem(es.result)}.zip"
         raise KeyError("/".join(p))
 
 

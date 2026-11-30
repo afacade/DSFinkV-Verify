@@ -5,7 +5,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName Microsoft.VisualBasic
 $root = Split-Path -Parent $PSScriptRoot
-$title = 'DSFinV-K Check'
+$title = 'SuperVerify'
 
 function Show-Box($text, $icon) { [System.Windows.Forms.MessageBox]::Show($text, $title, 'OK', $icon) | Out-Null }
 

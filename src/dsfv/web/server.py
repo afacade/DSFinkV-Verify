@@ -500,7 +500,7 @@ class Handler(BaseHTTPRequestHandler):
                             for n in es.files:
                                 z.write(os.path.join(es.out, n), n)
                         os.replace(tmp, zpath)
-                    return self._file(zpath, f"dsfv_{stem(es.result)}.zip")
+                    return self._file(zpath, f"SuperVerify_{stem(es.result)}.zip")
         raise KeyError("/".join(p))
 
     def do_POST(self):
@@ -618,7 +618,7 @@ def make_server(port=8765, workdir=None, jobs=None):
 
 def serve(port=8765, open_browser=True, jobs=None, lang="vi") -> int:
     app, httpd, url = make_server(port, jobs=jobs)
-    print(f"DSFinV-K Check {__version__}")
+    print(f"SuperVerify {__version__}")
     print(f"Đang chạy tại / Running at: {url}")
     print("Giữ cửa sổ này mở trong khi dùng. Đóng cửa sổ (hoặc Ctrl+C) để dừng và xóa mọi dữ liệu đã tải lên.")
     print("Keep this window open while you use it. Close it (or press Ctrl+C) to stop and delete all uploads.")
