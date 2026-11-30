@@ -15,7 +15,8 @@ browser plan: easier than each person installing Python (option 1), and no custo
 | Downloads, report, dashboard | made in the worker, handed to the page as bytes, shown as `blob:` URLs |
 | Dependencies | everything from the site itself: Pyodide in `pyodide/` (runtime from the npm package, the 9 package wheels it needs from the Pyodide CDN at build time, each checked against the sha256 in `pyodide-lock.json`), `dsfv`, XlsxWriter and defusedxml in `wheels/`. Changed on 30 Nov 2026: loading Pyodide from jsDelivr at run time failed for a user ("Failed to execute 'importScripts'"), and blockers, antivirus and company networks can block CDNs |
 | History | none, as in `dsfv serve`: closing or reloading the tab discards everything |
-| Languages | vi (default) and en. `ui.yaml` `web.pages_<key>` replaces `web.<key>` on this build (privacy note, "Reading files" instead of "Uploading", engine messages) |
+| Languages | en (default), vi and de. `ui.yaml` `web.pages_<key>` replaces `web.<key>` on this build (privacy note, "Reading files" instead of "Uploading", engine messages) |
+| Downloads | the findings workbook in en, vi and de plus result.json (`server.WEB_FORMATS`); dashboard and report are shown in the app only |
 
 ## How it fits together
 ```

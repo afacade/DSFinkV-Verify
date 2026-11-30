@@ -6,6 +6,7 @@ import os
 import re
 import unicodedata
 
+from ..i18n import LANGS
 from .model import build_view, exit_code
 
 FORMATS = ("html", "xlsx", "csv", "json")
@@ -28,7 +29,7 @@ def stem(result: dict) -> str:
     return name
 
 
-def render_all(result: dict, out_dir: str, langs=("vi", "en"), formats=FORMATS) -> list:
+def render_all(result: dict, out_dir: str, langs=LANGS, formats=FORMATS) -> list:
     """Write the requested files; returns the paths written."""
     from . import csvout, dashboard, html, xlsx
     os.makedirs(out_dir, exist_ok=True)

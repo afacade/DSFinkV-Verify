@@ -38,12 +38,13 @@
   const kicker = (n, ...label) => h("div", { class: "kicker" }, h("span", { class: "kn", text: n }), h("span", {}, ...label));
 
   // ------------------------------------------------------------------ formatting
-  const nf = () => new Intl.NumberFormat(lang === "vi" ? "de-DE" : "en-US");
+  const COMMA = ["vi", "de"].includes.bind(["vi", "de"]);            // languages with 1.234,56
+  const nf = () => new Intl.NumberFormat(COMMA(lang) ? "de-DE" : "en-US");
   const fmtInt = (n) => (n === null || n === undefined || n === "" ? "" : nf().format(n));
   function fmtMoney(v) {
     const x = Number(v);
     if (v === null || v === undefined || v === "" || Number.isNaN(x)) return v ?? "";
-    return new Intl.NumberFormat(lang === "vi" ? "de-DE" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
+    return new Intl.NumberFormat(COMMA(lang) ? "de-DE" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   }
   function fmtSize(b) {
     if (!b && b !== 0) return "";
@@ -51,12 +52,12 @@
     let i = 0;
     while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
     const s = (i ? b.toFixed(b < 10 ? 1 : 0) : String(b));
-    return (lang === "vi" ? s.replace(".", ",") : s) + " " + u[i];
+    return (COMMA(lang) ? s.replace(".", ",") : s) + " " + u[i];
   }
   function fmtDate(iso) {
     if (!iso) return "";
     const [y, m, d] = iso.slice(0, 10).split("-");
-    return lang === "vi" ? `${d}/${m}/${y}` : `${y}-${m}-${d}`;
+    return lang === "vi" ? `${d}/${m}/${y}` : lang === "de" ? `${d}.${m}.${y}` : `${y}-${m}-${d}`;
   }
   const filesText = (n) => (n === 1 ? S().files_1 : fill(S().files_n, { n: fmtInt(n) }));
   const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
@@ -159,7 +160,7 @@
     if (!jobsList.length) { p.append(h("div", { class: "muted", style: "padding:8px", text: S().none_yet })); return; }
     for (const j of [...jobsList].reverse()) {
       const worst = ["red", "yellow", "green", "grey"].find((l) => (j.overall || []).includes(l));
-      const t = new Date(j.created * 1000).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+      const t = new Date(j.created * 1000).toLocaleTimeString({ vi: "vi-VN", de: "de-DE" }[lang] || "en-GB", { hour: "2-digit", minute: "2-digit" });
       p.append(h("a", { class: "mitem" + (current.job === j.id ? " on" : ""), href: "#/job/" + j.id },
         kindTag(j.kind),
         h("span", { class: "t" }, h("b", { text: j.label }),
@@ -402,7 +403,7 @@
     return h("div", { class: "exp" },
       h("div", { class: "n" }, h("b", { text: e.name }), h("span", { class: "small muted", text: `${where} · ${filesText(e.n_files)} · ${fmtSize(e.size)}` })),
       right,
-      e.state === "done" ? h("span", { class: "small muted", text: fill(S().seconds, { s: lang === "vi" ? String(e.seconds).replace(".", ",") : e.seconds }) }) : stateBadge(e.state));
+      e.state === "done" ? h("span", { class: "small muted", text: fill(S().seconds, { s: COMMA(lang) ? String(e.seconds).replace(".", ",") : e.seconds }) }) : stateBadge(e.state));
   }
   function stagePct(stage) {
     const order = ["read+validate", "assemble", "arithmetic", "signatures", "certificates", "extended", "enrich", "reports"];

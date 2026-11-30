@@ -4,8 +4,9 @@ Rules (docs/output/report.md):
 - groups = exact counts per (code, cause, field, file), sorted by audit risk, severity, count;
 - area light: red = any risk H; yellow = any risk M, any error, or the area only partly checked;
   green = only low-risk warnings / notes; grey = area not checked (quick profile);
-- an invalid signature stays risk H even when its cause was found (517 with cause): the auditor's software
-  shows it as invalid all the same; the label says the cause is known and fixable in the export;
+- TSE errors (areas signatures and certificates) are risk M at most (catalog.yaml, since 30 Nov 2026): they are
+  usually a defect of the POS export (e.g. CUKCUK), not of the TSE data; a risk-H code with a known cause is
+  labelled "cause found, fixable in the export";
 - 9901 (cause summary) is folded into the 517 group and the TSE table, not listed as an issue of its own;
 - systematic = the group hits >= 80 % of the receipts (or closings) it could hit.
 """
@@ -15,7 +16,7 @@ from collections import Counter, defaultdict
 
 from .. import i18n
 from ..enrich import display_field
-from ..i18n import AREAS, fill_ui, fmt_date, fmt_datetime, fmt_int, fmt_money, fmt_pct
+from ..i18n import AREAS, dec, fill_ui, fmt_date, fmt_datetime, fmt_int, fmt_money, fmt_pct
 
 RISK_ORDER = {"H": 0, "M": 1, "L": 2, "-": 3}
 SEV_ORDER = {"E": 0, "W": 1, "I": 2}
@@ -289,7 +290,7 @@ def build_view(result: dict, lang: str) -> dict:
         "online": L["online_no"],
         "tool": f"{tool.get('name', 'SuperVerify')} {tool.get('version', '')} · {tool.get('ruleset', '')}",
         "generated": fmt_date(run.get("started"), lang) + " " + (run.get("started") or "")[11:16] + " UTC",
-        "duration": f"{(run.get('timings') or {}).get('total', 0):.1f} s".replace(".", "," if lang == "vi" else "."),
+        "duration": dec(f"{(run.get('timings') or {}).get('total', 0):.1f}", lang) + " s",
         "sha256": inp.get("sha256", ""),
         "path": inp.get("path", ""),
     }

@@ -60,7 +60,7 @@ def test_folder_flow(tmp_path, export_dir):
     e = j["exports"][0]
     assert e["summary"]["name"] == "Test GmbH" and e["summary"]["receipts"] > 0
     base = f"/api/jobs/{job['id']}/exports/0"
-    for lang in ("vi", "en"):
+    for lang in ("en", "vi", "de"):
         sh = _ok(app.api("GET", f"{base}/sheets?lang={lang}"))
         assert sh["sheets"][0]["kind"] == "summary"
         one = _ok(app.api("GET", f"{base}/sheets/{sh['sheets'][-1]['id']}?lang={lang}"))
@@ -69,6 +69,10 @@ def test_folder_flow(tmp_path, export_dir):
         assert dash.lstrip().lower().startswith("<!doctype html") and REPORT_LINK in dash
         rep = _ok(app.api("GET", f"{base}/report?lang={lang}"))
         assert "<html" in rep.lower()
+    # downloads: the findings workbook in every language and result.json, nothing else
+    assert sorted(f.rsplit("_", 1)[-1] if f.endswith(".xlsx") else "json" for f in e["files"]) == \
+        ["de.xlsx", "en.xlsx", "json", "vi.xlsx"]
+    assert all(f.startswith("findings_") for f in e["files"] if f.endswith(".xlsx"))
     for name in e["files"]:
         st, ctype, data, fname = app.api("GET", f"{base}/files/{name}")
         assert st == 200 and isinstance(data, bytes) and data and fname == name

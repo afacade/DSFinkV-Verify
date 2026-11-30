@@ -1,4 +1,4 @@
-# Message catalog: one entry per code the checker can raise.
+# Message catalog: one entry per code the checker can raise, in en, vi and de.
 # sev: E error | W warning | I info.  area: structure | sums | signatures | certificates | completeness
 # env: true = the area could only be checked partly (tool/environment limit), shown under "Could not be checked"
 # owner: POS (POS vendor) | OWN (restaurant owner) | TSE (TSE vendor) | ENV (network/computer) | DEV (this tool)
@@ -9,112 +9,130 @@ _causes:
   local_time:
     en: "Times were exported as local time (Germany) instead of UTC."
     vi: "Thời gian được xuất theo giờ Đức (giờ địa phương) thay vì giờ UTC."
+    de: "Die Zeiten wurden als Ortszeit (Deutschland) statt in UTC exportiert."
   client_id_case:
     en: "The register serial number (ClientId) differs from the signed one only in upper/lower case."
     vi: "Số sê-ri máy tính tiền (ClientId) chỉ khác chữ hoa/chữ thường so với số đã được ký."
+    de: "Die Seriennummer der Kasse (ClientId) unterscheidet sich von der signierten nur in Groß-/Kleinschreibung."
   client_id_source:
     en: "The receipt was signed with the serial number of another device (register vs. terminal)."
     vi: "Phiếu được ký bằng số sê-ri của thiết bị khác (máy chính và máy phụ bị lẫn)."
+    de: "Der Beleg wurde mit der Seriennummer eines anderen Geräts signiert (Kasse statt Terminal oder umgekehrt)."
   pd_variant:
     en: "The signed processData lists payments in another order or grouping than DSFinV-K Annex I requires."
     vi: "Dữ liệu được ký (processData) liệt kê thanh toán theo thứ tự/cách gộp khác với quy định tại Phụ lục I DSFinV-K."
+    de: "Die signierten processData führen die Zahlungen in anderer Reihenfolge oder Gruppierung auf, als DSFinV-K Anhang I verlangt."
   log_version:
     en: "The TSE uses the other log-message version (2 vs. 3)."
     vi: "TSE dùng phiên bản log-message khác (2 hoặc 3)."
+    de: "Die TSE verwendet die andere Version der Log-Message (2 statt 3 oder umgekehrt)."
   time_precision:
     en: "The TSE time is rounded differently (seconds / milliseconds)."
     vi: "Thời gian TSE được làm tròn khác (giây / mili giây)."
+    de: "Die TSE-Zeit ist anders gerundet (Sekunden / Millisekunden)."
   pd_encoding:
     en: "Special characters in processData were encoded differently (UTF-8 vs. Latin-1)."
     vi: "Ký tự đặc biệt trong processData được mã hóa khác (UTF-8 hoặc Latin-1)."
+    de: "Sonderzeichen in processData wurden anders kodiert (UTF-8 statt Latin-1 oder umgekehrt)."
   serial_source:
     en: "The TSE serial number is derived differently from the public key."
     vi: "Số sê-ri TSE được tính khác từ khóa công khai."
+    de: "Die TSE-Seriennummer wird anders aus dem öffentlichen Schlüssel abgeleitet."
   alg_params:
     en: "The signature algorithm is encoded with parameters in the TSE log."
     vi: "Thuật toán chữ ký được mã hóa kèm tham số trong log của TSE."
+    de: "Der Signaturalgorithmus ist in der TSE-Log-Message mit Parametern kodiert."
   closing_second_copy:
     en: "The key (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) has Z_KASSE_ID empty. This Z_NR is already in cashpointclosing.csv with a full key and a different Z_ERSTELLUNG, and these rows repeat the same receipts a second time: a second copy of the closing that does not belong in the export."
     vi: "Khóa (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) có Z_KASSE_ID để trống. Z_NR này đã có trong cashpointclosing.csv với khóa đầy đủ và Z_ERSTELLUNG khác, và các dòng này lặp lại cùng các phiếu lần thứ hai: một bản sao thứ hai của khóa sổ, không được có trong bản xuất."
+    de: "Im Schlüssel (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) ist Z_KASSE_ID leer. Diese Z_NR steht bereits mit vollständigem Schlüssel und anderer Z_ERSTELLUNG in cashpointclosing.csv, und diese Zeilen wiederholen dieselben Belege ein zweites Mal: eine zweite Kopie des Kassenabschlusses, die nicht in den Export gehört."
     action_en: "Ask your POS vendor to remove the second copy of this closing (the rows with empty Z_KASSE_ID) from all files and export again."
     action_vi: "Yêu cầu nhà cung cấp máy tính tiền xóa bản sao thứ hai của khóa sổ này (các dòng có Z_KASSE_ID để trống) khỏi tất cả các file rồi xuất lại."
+    action_de: "Bitten Sie Ihren Kassenhersteller, die zweite Kopie dieses Kassenabschlusses (die Zeilen mit leerer Z_KASSE_ID) aus allen Dateien zu entfernen und neu zu exportieren."
   closing_not_exported:
     en: "The key (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) has Z_KASSE_ID empty, and there is no row for this Z_NR in cashpointclosing.csv: the closing (Z report) itself is missing from the export, so its receipts cannot be checked. The register ID shown as correct is the one of the neighbouring closings."
     vi: "Khóa (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) có Z_KASSE_ID để trống và không có dòng nào cho Z_NR này trong cashpointclosing.csv: bản thân khóa sổ (báo cáo Z) bị thiếu trong bản xuất nên không kiểm tra được các phiếu. Mã máy ghi ở cột giá trị đúng là mã của các khóa sổ liền kề."
+    de: "Im Schlüssel (Z_KASSE_ID ; Z_ERSTELLUNG ; Z_NR) ist Z_KASSE_ID leer, und für diese Z_NR gibt es keine Zeile in cashpointclosing.csv: Der Kassenabschluss (Z-Bon) selbst fehlt im Export, daher können seine Belege nicht geprüft werden. Die als richtig angezeigte Kassen-ID ist die der benachbarten Kassenabschlüsse."
     action_en: "Ask your POS vendor to export this closing completely (cashpointclosing, location, cashregister, businesscases, payment …) with Z_KASSE_ID filled in every file."
     action_vi: "Yêu cầu nhà cung cấp máy tính tiền xuất đầy đủ khóa sổ này (cashpointclosing, location, cashregister, businesscases, payment …) với Z_KASSE_ID được điền trong mọi file."
+    action_de: "Bitten Sie Ihren Kassenhersteller, diesen Kassenabschluss vollständig zu exportieren (cashpointclosing, location, cashregister, businesscases, payment …), mit ausgefüllter Z_KASSE_ID in jeder Datei."
   duplicate_rows:
     en: "businesscases.csv has the same business case (GV_TYP, VAT ID) in two rows (see 109). Counting both rows, the sums agree: the amounts are complete, but split over duplicate rows."
     vi: "businesscases.csv ghi cùng một nghiệp vụ (GV_TYP, mã thuế) thành hai dòng (xem 109). Nếu cộng cả hai dòng thì tổng khớp: số tiền đầy đủ nhưng bị tách thành dòng trùng."
+    de: "businesscases.csv enthält denselben Geschäftsvorfall (GV_TYP, USt-Schlüssel) in zwei Zeilen (siehe 109). Zählt man beide Zeilen, stimmen die Summen: Die Beträge sind vollständig, aber auf doppelte Zeilen verteilt."
     action_en: "Ask your POS vendor to write one row per business case and VAT ID (adding the amounts up), then export again."
     action_vi: "Yêu cầu nhà cung cấp máy tính tiền ghi mỗi nghiệp vụ và mã thuế thành một dòng (cộng gộp số tiền), rồi xuất lại."
+    action_de: "Bitten Sie Ihren Kassenhersteller, je Geschäftsvorfall und USt-Schlüssel nur eine Zeile zu schreiben (Beträge zusammengefasst) und neu zu exportieren."
   voucher_noncash_as_cash:
     en: "Vouchers (Gutscheine) sold and paid without cash (PayPal, EC/credit card, bank transfer) were added to the cash in cash_per_currency.csv. The receipts and payment.csv are right; only the cash figure of the closing is too high."
     vi: "Phiếu quà tặng (Gutschein) bán ra và thanh toán không bằng tiền mặt (PayPal, thẻ EC/tín dụng, chuyển khoản) bị cộng vào tiền mặt trong cash_per_currency.csv. Các phiếu và payment.csv đúng; chỉ con số tiền mặt của khóa sổ bị cao hơn."
+    de: "Gutscheine, die unbar verkauft und bezahlt wurden (PayPal, EC-/Kreditkarte, Überweisung), wurden in cash_per_currency.csv zum Bargeld addiert. Belege und payment.csv sind richtig; nur der Barbetrag des Kassenabschlusses ist zu hoch."
     action_en: "Ask your POS vendor to count only vouchers paid in cash in cash_per_currency.csv and export again. Tell your tax advisor that the extra cash is vouchers paid by card/PayPal, not undeclared cash."
     action_vi: "Yêu cầu nhà cung cấp máy tính tiền chỉ tính phiếu quà tặng trả bằng tiền mặt vào cash_per_currency.csv rồi xuất lại. Báo cho cố vấn thuế rằng phần tiền mặt thừa là phiếu quà tặng trả bằng thẻ/PayPal, không phải tiền mặt không khai báo."
+    action_de: "Bitten Sie Ihren Kassenhersteller, in cash_per_currency.csv nur bar bezahlte Gutscheine zu zählen und neu zu exportieren. Teilen Sie Ihrem Steuerberater mit, dass das zusätzliche Bargeld per Karte/PayPal bezahlte Gutscheine sind und kein nicht erklärtes Bargeld."
   pd_net_amounts:
     en: "The POS sent net amounts (without VAT) to the TSE in the tax part of processData instead of gross amounts, and left out 0 % amounts (e.g. tips) when the receipt also had taxed items. DSFinV-K Annex I requires gross amounts. The signature itself is genuine."
     vi: "Máy tính tiền đã gửi cho TSE số tiền chưa thuế (net) trong phần thuế của processData thay vì số tiền đã gồm thuế (gross), và bỏ qua khoản 0 % (ví dụ tiền boa) khi phiếu có cả món chịu thuế. Phụ lục I DSFinV-K yêu cầu số tiền đã gồm thuế. Bản thân chữ ký là thật."
+    de: "Die Kasse hat im Steuerteil von processData Nettobeträge (ohne USt) statt Bruttobeträgen an die TSE gesendet und 0-%-Beträge (z. B. Trinkgeld) weggelassen, wenn der Beleg auch besteuerte Positionen hatte. DSFinV-K Anhang I verlangt Bruttobeträge. Die Signatur selbst ist echt."
 
 _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.json
-  empty_value:       {en: "(empty)", vi: "(trống)"}
-  key_row:           {en: "{0} ; {1} ; {2}", vi: "{0} ; {1} ; {2}"}
-  key_second_copy:   {en: "delete the row: these receipts are already exported with the key {0} ; {1} ; {2}", vi: "xóa dòng này: các phiếu đã được xuất với khóa {0} ; {1} ; {2}"}
-  key_not_exported:  {en: "probably {0} ; {1} ; {2}, and add this closing to cashpointclosing.csv, location.csv and cashregister.csv with the same key", vi: "có lẽ là {0} ; {1} ; {2}, và thêm khóa sổ này vào cashpointclosing.csv, location.csv, cashregister.csv với cùng khóa"}
-  bad_bytes:         {en: "invalid characters at byte {0}", vi: "ký tự không hợp lệ tại byte {0}"}
-  n_values:          {en: "{0} values instead of {1}", vi: "{0} giá trị thay vì {1}"}
-  hdr_missing_extra: {en: "missing: {0}; extra: {1}", vi: "thiếu: {0}; thừa: {1}"}
-  hdr_missing:       {en: "missing: {0}", vi: "thiếu: {0}"}
-  hdr_extra:         {en: "extra: {0}", vi: "thừa: {0}"}
-  hdr_order:         {en: "same columns, different order", vi: "đủ cột nhưng sai thứ tự"}
-  no_outer_spaces:   {en: "no leading or trailing spaces", vi: "không có khoảng trắng ở đầu hoặc cuối"}
-  dym_erstellung:    {en: "cashpointclosing.csv has Z_ERSTELLUNG '{0}' for this register and Z_NR, these rows have '{1}'.", vi: "cashpointclosing.csv ghi Z_ERSTELLUNG '{0}' cho máy và Z_NR này, còn các dòng này ghi '{1}'."}
-  receipt:           {en: "receipt {0}", vi: "phiếu {0}"}
-  closing_bc:        {en: "the closing (businesscases.csv)", vi: "khóa sổ (businesscases.csv)"}
-  missing_field:     {en: "{0} is missing", vi: "thiếu {0}"}
-  foreign_no_amount: {en: "payment in {0} without the foreign-currency amount", vi: "thanh toán bằng {0} nhưng thiếu số tiền ngoại tệ"}
-  arch_nested:       {en: "archive inside an archive inside the input; extract it first", vi: "tệp nén nằm trong một tệp nén khác bên trong dữ liệu; hãy giải nén trước"}
-  arch_encrypted:    {en: "password protected", vi: "có mật khẩu"}
-  arch_too_large:    {en: "too large (over 2 GB, or suspiciously high compression)", vi: "quá lớn (trên 2 GB, hoặc tỷ lệ nén cao bất thường)"}
-  arch_corrupt:      {en: "damaged or not a ZIP / TAR file", vi: "bị hỏng hoặc không phải tệp ZIP / TAR"}
-  no_lines:          {en: "the receipt has no lines", vi: "phiếu không có dòng hàng"}
-  voucher_part:      {en: " The difference equals the vouchers paid without cash: {0} (receipts {1}).", vi: " Chênh lệch đúng bằng phiếu quà tặng thanh toán không bằng tiền mặt: {0} (phiếu {1})."}
-  line_item:         {en: ", line item {0}", vi: ", dòng hàng {0}"}
-  exp_parent_receipt: {en: "a receipt with this BON_ID in transactions.csv", vi: "phiếu có BON_ID này trong transactions.csv"}
-  exp_parent_line:   {en: "a line with this BON_ID and POS_ZEILE in lines.csv", vi: "dòng hàng có BON_ID và POS_ZEILE này trong lines.csv"}
-  exp_start_before_end: {en: "start not after end", vi: "thời điểm bắt đầu không sau thời điểm kết thúc"}
-  exp_max_drift:     {en: "at most 5 minutes apart", vi: "lệch nhau tối đa 5 phút"}
-  exp_pd:            {en: "processData per DSFinV-K: {0}", vi: "processData theo DSFinV-K: {0}"}
-  sig_pd:            {en: "the TSE signed processData {0}", vi: "TSE đã ký processData {0}"}
-  sig_time:          {en: "the TSE signed with time {0} (local time read as UTC)", vi: "TSE đã ký với thời gian {0} (giờ địa phương bị đọc như UTC)"}
-  sig_client:        {en: "the TSE signed with ClientId {0}", vi: "TSE đã ký với ClientId {0}"}
-  sig_logver:        {en: "the TSE uses log-message version {0}", vi: "TSE dùng log-message phiên bản {0}"}
-  sig_time_precision: {en: "the TSE time is rounded differently", vi: "thời gian TSE được làm tròn khác"}
-  sig_encoding:      {en: "processData was encoded as {0}", vi: "processData được mã hóa {0}"}
-  sig_serial:        {en: "the TSE serial is derived differently ({0}…)", vi: "số sê-ri TSE được tính khác ({0}…)"}
-  sig_alg_params:    {en: "the algorithm is encoded with parameters", vi: "thuật toán được mã hóa kèm tham số"}
-  sig_unknown:       {en: "matches none of the tested variants — the TSE TAR export is needed", vi: "không khớp với biến thể nào đã thử — cần file xuất TAR của TSE"}
-  sig_not_diagnosed: {en: "cause unknown — the first {0} invalid signatures of this TSE matched none of the tested variants, so the rest were not searched one by one; the TSE TAR export is needed", vi: "chưa rõ nguyên nhân — {0} chữ ký sai đầu tiên của TSE này không khớp biến thể nào đã thử nên các chữ ký còn lại không được thử từng cái; cần file xuất TAR của TSE"}
-  sig_not_learned:   {en: "cause unknown — the cause found for other receipts of this TSE does not apply here", vi: "chưa rõ nguyên nhân — nguyên nhân tìm thấy ở các phiếu khác của TSE này không áp dụng ở đây"}
-  exp_iso_date:      {en: "ISO 8601 date/time, e.g. 2024-09-02 or 2024-09-02T22:01:57+02:00", vi: "ngày giờ ISO 8601, ví dụ 2024-09-02 hoặc 2024-09-02T22:01:57+02:00"}
-  exp_number:        {en: "a number in the format of index.xml", vi: "số theo định dạng của index.xml"}
-  exp_unique:        {en: "a value that occurs only once", vi: "giá trị chỉ xuất hiện một lần"}
-  exp_enum:          {en: "a value from the DSFinV-K list", vi: "giá trị trong danh sách của DSFinV-K"}
-  exp_not_empty:     {en: "a value", vi: "có giá trị"}
-  exp_empty:         {en: "empty", vi: "để trống"}
-  exp_max_len:       {en: "at most {0} characters", vi: "tối đa {0} ký tự"}
-  exp_decimals:      {en: "at most {0} decimals", vi: "tối đa {0} chữ số thập phân"}
-  exp_tse_row:       {en: "a TSE row (signature) or a recorded TSE failure", vi: "một dòng TSE (chữ ký) hoặc ghi nhận sự cố TSE"}
-  no_tse_row:        {en: "no row in transactions_tse.csv", vi: "không có dòng trong transactions_tse.csv"}
-  exp_reference:     {en: "a row in references.csv pointing to the cancelled receipt", vi: "một dòng trong references.csv trỏ tới phiếu bị hủy"}
-  no_reference:      {en: "BON_STORNO = 1, no reference", vi: "BON_STORNO = 1, không có tham chiếu"}
-  exp_tse_id:        {en: "a TSE_ID listed in tse.csv for this closing", vi: "TSE_ID có trong tse.csv của khóa sổ này"}
-  missing_rows:      {en: "no row in {0}", vi: "không có dòng trong {0}"}
-  exp_master_rows:   {en: "one row in location.csv and in cashregister.csv", vi: "một dòng trong location.csv và trong cashregister.csv"}
-  exp_closing_key:   {en: "Z_ERSTELLUNG {0} as in cashpointclosing.csv", vi: "Z_ERSTELLUNG {0} như trong cashpointclosing.csv"}
-  exp_header:        {en: "the columns declared in index.xml", vi: "các cột khai báo trong index.xml"}
-  exp_key_format:    {en: "the public key in Base64", vi: "khóa công khai dạng Base64"}
+  empty_value:       {en: "(empty)", vi: "(trống)", de: "(leer)"}
+  key_row:           {en: "{0} ; {1} ; {2}", vi: "{0} ; {1} ; {2}", de: "{0} ; {1} ; {2}"}
+  key_second_copy:   {en: "delete the row: these receipts are already exported with the key {0} ; {1} ; {2}", vi: "xóa dòng này: các phiếu đã được xuất với khóa {0} ; {1} ; {2}", de: "Zeile löschen: Diese Belege sind bereits mit dem Schlüssel {0} ; {1} ; {2} exportiert"}
+  key_not_exported:  {en: "probably {0} ; {1} ; {2}, and add this closing to cashpointclosing.csv, location.csv and cashregister.csv with the same key", vi: "có lẽ là {0} ; {1} ; {2}, và thêm khóa sổ này vào cashpointclosing.csv, location.csv, cashregister.csv với cùng khóa", de: "vermutlich {0} ; {1} ; {2}, und diesen Kassenabschluss mit demselben Schlüssel in cashpointclosing.csv, location.csv und cashregister.csv ergänzen"}
+  bad_bytes:         {en: "invalid characters at byte {0}", vi: "ký tự không hợp lệ tại byte {0}", de: "ungültige Zeichen bei Byte {0}"}
+  n_values:          {en: "{0} values instead of {1}", vi: "{0} giá trị thay vì {1}", de: "{0} Werte statt {1}"}
+  hdr_missing_extra: {en: "missing: {0}; extra: {1}", vi: "thiếu: {0}; thừa: {1}", de: "fehlt: {0}; zusätzlich: {1}"}
+  hdr_missing:       {en: "missing: {0}", vi: "thiếu: {0}", de: "fehlt: {0}"}
+  hdr_extra:         {en: "extra: {0}", vi: "thừa: {0}", de: "zusätzlich: {0}"}
+  hdr_order:         {en: "same columns, different order", vi: "đủ cột nhưng sai thứ tự", de: "gleiche Spalten, andere Reihenfolge"}
+  no_outer_spaces:   {en: "no leading or trailing spaces", vi: "không có khoảng trắng ở đầu hoặc cuối", de: "keine Leerzeichen am Anfang oder Ende"}
+  dym_erstellung:    {en: "cashpointclosing.csv has Z_ERSTELLUNG '{0}' for this register and Z_NR, these rows have '{1}'.", vi: "cashpointclosing.csv ghi Z_ERSTELLUNG '{0}' cho máy và Z_NR này, còn các dòng này ghi '{1}'.", de: "cashpointclosing.csv hat für diese Kasse und Z_NR Z_ERSTELLUNG '{0}', diese Zeilen haben '{1}'."}
+  receipt:           {en: "receipt {0}", vi: "phiếu {0}", de: "Beleg {0}"}
+  closing_bc:        {en: "the closing (businesscases.csv)", vi: "khóa sổ (businesscases.csv)", de: "der Kassenabschluss (businesscases.csv)"}
+  missing_field:     {en: "{0} is missing", vi: "thiếu {0}", de: "{0} fehlt"}
+  foreign_no_amount: {en: "payment in {0} without the foreign-currency amount", vi: "thanh toán bằng {0} nhưng thiếu số tiền ngoại tệ", de: "Zahlung in {0} ohne Fremdwährungsbetrag"}
+  arch_nested:       {en: "archive inside an archive inside the input; extract it first", vi: "tệp nén nằm trong một tệp nén khác bên trong dữ liệu; hãy giải nén trước", de: "Archiv in einem Archiv in der Eingabe; bitte zuerst entpacken"}
+  arch_encrypted:    {en: "password protected", vi: "có mật khẩu", de: "passwortgeschützt"}
+  arch_too_large:    {en: "too large (over 2 GB, or suspiciously high compression)", vi: "quá lớn (trên 2 GB, hoặc tỷ lệ nén cao bất thường)", de: "zu groß (über 2 GB oder verdächtig hohe Kompression)"}
+  arch_corrupt:      {en: "damaged or not a ZIP / TAR file", vi: "bị hỏng hoặc không phải tệp ZIP / TAR", de: "beschädigt oder keine ZIP-/TAR-Datei"}
+  no_lines:          {en: "the receipt has no lines", vi: "phiếu không có dòng hàng", de: "der Beleg hat keine Positionen"}
+  voucher_part:      {en: " The difference equals the vouchers paid without cash: {0} (receipts {1}).", vi: " Chênh lệch đúng bằng phiếu quà tặng thanh toán không bằng tiền mặt: {0} (phiếu {1}).", de: " Die Differenz entspricht den unbar bezahlten Gutscheinen: {0} (Belege {1})."}
+  line_item:         {en: ", line item {0}", vi: ", dòng hàng {0}", de: ", Position {0}"}
+  exp_parent_receipt: {en: "a receipt with this BON_ID in transactions.csv", vi: "phiếu có BON_ID này trong transactions.csv", de: "ein Beleg mit dieser BON_ID in transactions.csv"}
+  exp_parent_line:   {en: "a line with this BON_ID and POS_ZEILE in lines.csv", vi: "dòng hàng có BON_ID và POS_ZEILE này trong lines.csv", de: "eine Position mit dieser BON_ID und POS_ZEILE in lines.csv"}
+  exp_start_before_end: {en: "start not after end", vi: "thời điểm bắt đầu không sau thời điểm kết thúc", de: "Beginn nicht nach dem Ende"}
+  exp_max_drift:     {en: "at most 5 minutes apart", vi: "lệch nhau tối đa 5 phút", de: "höchstens 5 Minuten Abstand"}
+  exp_pd:            {en: "processData per DSFinV-K: {0}", vi: "processData theo DSFinV-K: {0}", de: "processData laut DSFinV-K: {0}"}
+  sig_pd:            {en: "the TSE signed processData {0}", vi: "TSE đã ký processData {0}", de: "die TSE hat processData {0} signiert"}
+  sig_time:          {en: "the TSE signed with time {0} (local time read as UTC)", vi: "TSE đã ký với thời gian {0} (giờ địa phương bị đọc như UTC)", de: "die TSE hat mit der Zeit {0} signiert (Ortszeit als UTC gelesen)"}
+  sig_client:        {en: "the TSE signed with ClientId {0}", vi: "TSE đã ký với ClientId {0}", de: "die TSE hat mit ClientId {0} signiert"}
+  sig_logver:        {en: "the TSE uses log-message version {0}", vi: "TSE dùng log-message phiên bản {0}", de: "die TSE verwendet Log-Message-Version {0}"}
+  sig_time_precision: {en: "the TSE time is rounded differently", vi: "thời gian TSE được làm tròn khác", de: "die TSE-Zeit ist anders gerundet"}
+  sig_encoding:      {en: "processData was encoded as {0}", vi: "processData được mã hóa {0}", de: "processData wurde als {0} kodiert"}
+  sig_serial:        {en: "the TSE serial is derived differently ({0}…)", vi: "số sê-ri TSE được tính khác ({0}…)", de: "die TSE-Seriennummer wird anders abgeleitet ({0}…)"}
+  sig_alg_params:    {en: "the algorithm is encoded with parameters", vi: "thuật toán được mã hóa kèm tham số", de: "der Algorithmus ist mit Parametern kodiert"}
+  sig_unknown:       {en: "matches none of the tested variants — the TSE TAR export is needed", vi: "không khớp với biến thể nào đã thử — cần file xuất TAR của TSE", de: "passt zu keiner der geprüften Varianten — der TAR-Export der TSE wird benötigt"}
+  sig_not_diagnosed: {en: "cause unknown — the first {0} invalid signatures of this TSE matched none of the tested variants, so the rest were not searched one by one; the TSE TAR export is needed", vi: "chưa rõ nguyên nhân — {0} chữ ký sai đầu tiên của TSE này không khớp biến thể nào đã thử nên các chữ ký còn lại không được thử từng cái; cần file xuất TAR của TSE", de: "Ursache unbekannt — die ersten {0} ungültigen Signaturen dieser TSE passten zu keiner der geprüften Varianten, daher wurden die übrigen nicht einzeln untersucht; der TAR-Export der TSE wird benötigt"}
+  sig_not_learned:   {en: "cause unknown — the cause found for other receipts of this TSE does not apply here", vi: "chưa rõ nguyên nhân — nguyên nhân tìm thấy ở các phiếu khác của TSE này không áp dụng ở đây", de: "Ursache unbekannt — die bei anderen Belegen dieser TSE gefundene Ursache trifft hier nicht zu"}
+  exp_iso_date:      {en: "ISO 8601 date/time, e.g. 2024-09-02 or 2024-09-02T22:01:57+02:00", vi: "ngày giờ ISO 8601, ví dụ 2024-09-02 hoặc 2024-09-02T22:01:57+02:00", de: "Datum/Uhrzeit nach ISO 8601, z. B. 2024-09-02 oder 2024-09-02T22:01:57+02:00"}
+  exp_number:        {en: "a number in the format of index.xml", vi: "số theo định dạng của index.xml", de: "eine Zahl im Format von index.xml"}
+  exp_unique:        {en: "a value that occurs only once", vi: "giá trị chỉ xuất hiện một lần", de: "ein Wert, der nur einmal vorkommt"}
+  exp_enum:          {en: "a value from the DSFinV-K list", vi: "giá trị trong danh sách của DSFinV-K", de: "ein Wert aus der DSFinV-K-Liste"}
+  exp_not_empty:     {en: "a value", vi: "có giá trị", de: "ein Wert"}
+  exp_empty:         {en: "empty", vi: "để trống", de: "leer"}
+  exp_max_len:       {en: "at most {0} characters", vi: "tối đa {0} ký tự", de: "höchstens {0} Zeichen"}
+  exp_decimals:      {en: "at most {0} decimals", vi: "tối đa {0} chữ số thập phân", de: "höchstens {0} Nachkommastellen"}
+  exp_tse_row:       {en: "a TSE row (signature) or a recorded TSE failure", vi: "một dòng TSE (chữ ký) hoặc ghi nhận sự cố TSE", de: "eine TSE-Zeile (Signatur) oder ein erfasster TSE-Ausfall"}
+  no_tse_row:        {en: "no row in transactions_tse.csv", vi: "không có dòng trong transactions_tse.csv", de: "keine Zeile in transactions_tse.csv"}
+  exp_reference:     {en: "a row in references.csv pointing to the cancelled receipt", vi: "một dòng trong references.csv trỏ tới phiếu bị hủy", de: "eine Zeile in references.csv, die auf den stornierten Beleg verweist"}
+  no_reference:      {en: "BON_STORNO = 1, no reference", vi: "BON_STORNO = 1, không có tham chiếu", de: "BON_STORNO = 1, kein Verweis"}
+  exp_tse_id:        {en: "a TSE_ID listed in tse.csv for this closing", vi: "TSE_ID có trong tse.csv của khóa sổ này", de: "eine TSE_ID, die in tse.csv für diesen Kassenabschluss steht"}
+  missing_rows:      {en: "no row in {0}", vi: "không có dòng trong {0}", de: "keine Zeile in {0}"}
+  exp_master_rows:   {en: "one row in location.csv and in cashregister.csv", vi: "một dòng trong location.csv và trong cashregister.csv", de: "je eine Zeile in location.csv und in cashregister.csv"}
+  exp_closing_key:   {en: "Z_ERSTELLUNG {0} as in cashpointclosing.csv", vi: "Z_ERSTELLUNG {0} như trong cashpointclosing.csv", de: "Z_ERSTELLUNG {0} wie in cashpointclosing.csv"}
+  exp_header:        {en: "the columns declared in index.xml", vi: "các cột khai báo trong index.xml", de: "die in index.xml angegebenen Spalten"}
+  exp_key_format:    {en: "the public key in Base64", vi: "khóa công khai dạng Base64", de: "der öffentliche Schlüssel in Base64"}
 
 # ---------------------------------------------------------------- general / reading
 100:
@@ -125,6 +143,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: "-"
   en: {title: "Internal error of the checker", msg: "An unexpected error stopped part of the check: {0}", explain: "This is a problem of the checking tool, not necessarily of your data. The rest of the export was still checked.", action: "Send the run log (dsfv-*.log) and result.json to the tool's support."}
   vi: {title: "Lỗi nội bộ của công cụ kiểm tra", msg: "Một lỗi không mong muốn đã dừng một phần việc kiểm tra: {0}", explain: "Đây là lỗi của công cụ, không nhất thiết là lỗi dữ liệu của bạn. Phần còn lại vẫn được kiểm tra.", action: "Gửi file log (dsfv-*.log) và result.json cho bộ phận hỗ trợ của công cụ."}
+  de: {title: "Interner Fehler des Prüfprogramms", msg: "Ein unerwarteter Fehler hat einen Teil der Prüfung abgebrochen: {0}", explain: "Das ist ein Problem des Prüfprogramms, nicht unbedingt Ihrer Daten. Der Rest des Exports wurde trotzdem geprüft.", action: "Senden Sie das Protokoll (dsfv-*.log) und result.json an den Support des Programms."}
 101:
   sev: E
   area: structure
@@ -132,6 +151,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "CSV file not readable as declared", msg: "{0}: expected {1}, found {2}.", explain: "The tax office's software reads the files exactly as index.xml describes them. A different line separator (or text encoding) can make the import fail.", action: "Ask your POS vendor to write the line separator and encoding that index.xml declares."}
   vi: {title: "File CSV không đọc được như khai báo", msg: "{0}: cần {1}, nhưng thấy {2}.", explain: "Phần mềm của cơ quan thuế đọc file đúng theo mô tả trong index.xml. Ký tự xuống dòng (hoặc bảng mã) khác có thể làm việc nhập dữ liệu thất bại.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất đúng ký tự xuống dòng và bảng mã như index.xml khai báo."}
+  de: {title: "CSV-Datei nicht wie angegeben lesbar", msg: "{0}: erwartet {1}, gefunden {2}.", explain: "Die Software der Finanzverwaltung liest die Dateien genau so, wie index.xml sie beschreibt. Ein anderes Zeilenende (oder eine andere Zeichenkodierung) kann den Import scheitern lassen.", action: "Bitten Sie Ihren Kassenhersteller, Zeilenende und Kodierung so zu schreiben, wie index.xml sie angibt."}
 111:
   sev: E
   area: structure
@@ -139,6 +159,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Malformed CSV rows", msg: "{0}: {1} row(s) could not be read (first: line {2}, {3}).", explain: "Usually a quotation mark inside a text field was not doubled, or a row has too many values. These rows are lost for the auditor.", action: "Ask your POS vendor to quote text fields correctly (\" inside text must be written as \"\")."}
   vi: {title: "Dòng CSV bị lỗi định dạng", msg: "{0}: {1} dòng không đọc được (đầu tiên: dòng {2}, {3}).", explain: "Thường do dấu ngoặc kép trong nội dung không được nhân đôi, hoặc dòng có quá nhiều giá trị. Các dòng này sẽ bị mất khi cơ quan thuế đọc.", action: "Yêu cầu nhà cung cấp máy tính tiền đặt ngoặc kép đúng quy tắc (\" trong nội dung phải viết thành \"\")."}
+  de: {title: "Fehlerhafte CSV-Zeilen", msg: "{0}: {1} Zeile(n) konnten nicht gelesen werden (erste: Zeile {2}, {3}).", explain: "Meist wurde ein Anführungszeichen in einem Textfeld nicht verdoppelt, oder eine Zeile hat zu viele Werte. Diese Zeilen gehen für den Prüfer verloren.", action: "Bitten Sie Ihren Kassenhersteller, Textfelder korrekt zu quoten (\" im Text muss als \"\" geschrieben werden)."}
 121:
   sev: E
   area: structure
@@ -146,6 +167,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Column header differs from index.xml", msg: "{0}: {1}", explain: "The header row must list exactly the columns index.xml declares, in the same order. The checker matched columns by name to continue.", action: "Ask your POS vendor to align the CSV header with index.xml."}
   vi: {title: "Dòng tiêu đề cột khác index.xml", msg: "{0}: {1}", explain: "Dòng tiêu đề phải liệt kê đúng các cột như index.xml, theo đúng thứ tự. Công cụ đã ghép cột theo tên để tiếp tục kiểm tra.", action: "Yêu cầu nhà cung cấp máy tính tiền sửa tiêu đề cột cho khớp index.xml."}
+  de: {title: "Spaltenkopf weicht von index.xml ab", msg: "{0}: {1}", explain: "Die Kopfzeile muss genau die in index.xml angegebenen Spalten in derselben Reihenfolge enthalten. Das Prüfprogramm hat die Spalten über den Namen zugeordnet, um fortzufahren.", action: "Bitten Sie Ihren Kassenhersteller, den CSV-Kopf an index.xml anzugleichen."}
 124:
   sev: E
   area: structure
@@ -153,6 +175,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Value missing in row", msg: "Field {0} is missing in {1}, line {2}.", explain: "The row has fewer values than the header has columns.", action: "Ask your POS vendor to write every column in every row (empty values are allowed)."}
   vi: {title: "Thiếu giá trị trong dòng", msg: "Thiếu trường {0} trong {1}, dòng {2}.", explain: "Dòng có ít giá trị hơn số cột của tiêu đề.", action: "Yêu cầu nhà cung cấp máy tính tiền ghi đủ tất cả các cột trong mỗi dòng (được phép để trống)."}
+  de: {title: "Wert fehlt in der Zeile", msg: "Feld {0} fehlt in {1}, Zeile {2}.", explain: "Die Zeile hat weniger Werte, als die Kopfzeile Spalten hat.", action: "Bitten Sie Ihren Kassenhersteller, in jeder Zeile jede Spalte zu schreiben (leere Werte sind erlaubt)."}
 125:
   sev: E
   area: structure
@@ -160,6 +183,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "index.xml missing", msg: "No index.xml found in '{0}'. Standard DSFinV-K settings were used.", explain: "index.xml describes the files for the tax office's software. Without it the export is incomplete.", action: "Export again from the POS; the export must contain index.xml and gdpdu-01-09-2004.dtd."}
   vi: {title: "Thiếu file index.xml", msg: "Không tìm thấy index.xml trong '{0}'. Đã dùng thiết lập chuẩn của DSFinV-K.", explain: "index.xml mô tả các file cho phần mềm của cơ quan thuế. Thiếu file này thì bản xuất không đầy đủ.", action: "Xuất lại dữ liệu từ máy tính tiền; bản xuất phải có index.xml và gdpdu-01-09-2004.dtd."}
+  de: {title: "index.xml fehlt", msg: "Keine index.xml in '{0}' gefunden. Es wurden die Standardeinstellungen der DSFinV-K verwendet.", explain: "index.xml beschreibt die Dateien für die Software der Finanzverwaltung. Ohne sie ist der Export unvollständig.", action: "Exportieren Sie erneut aus der Kasse; der Export muss index.xml und gdpdu-01-09-2004.dtd enthalten."}
 126:
   sev: E
   area: structure
@@ -167,6 +191,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "File not described in index.xml", msg: "{0} exists but has no entry in index.xml.", explain: "The tax office's software only imports files listed in index.xml.", action: "Ask your POS vendor to list all 20 DSFinV-K files in index.xml."}
   vi: {title: "File không có trong index.xml", msg: "{0} có trong bản xuất nhưng không được khai báo trong index.xml.", explain: "Phần mềm của cơ quan thuế chỉ nhập các file được liệt kê trong index.xml.", action: "Yêu cầu nhà cung cấp máy tính tiền khai báo đủ 20 file DSFinV-K trong index.xml."}
+  de: {title: "Datei nicht in index.xml beschrieben", msg: "{0} ist vorhanden, hat aber keinen Eintrag in index.xml.", explain: "Die Software der Finanzverwaltung importiert nur Dateien, die in index.xml aufgeführt sind.", action: "Bitten Sie Ihren Kassenhersteller, alle 20 DSFinV-K-Dateien in index.xml aufzuführen."}
 127:
   sev: E
   area: structure
@@ -174,6 +199,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Conflicting settings in index.xml", msg: "Settings for {0} are not distinct (e.g. column and decimal separator are the same). Standard settings were used.", explain: "With identical separators numbers and columns cannot be told apart.", action: "Ask your POS vendor to correct the separators in index.xml."}
   vi: {title: "Thiết lập trong index.xml bị trùng", msg: "Thiết lập của {0} bị trùng nhau (ví dụ dấu phân cột trùng dấu thập phân). Đã dùng thiết lập chuẩn.", explain: "Khi các dấu phân cách giống nhau, không thể phân biệt số và cột.", action: "Yêu cầu nhà cung cấp máy tính tiền sửa các dấu phân cách trong index.xml."}
+  de: {title: "Widersprüchliche Einstellungen in index.xml", msg: "Die Einstellungen für {0} sind nicht eindeutig (z. B. Spalten- und Dezimaltrennzeichen sind gleich). Es wurden Standardeinstellungen verwendet.", explain: "Bei gleichen Trennzeichen lassen sich Zahlen und Spalten nicht unterscheiden.", action: "Bitten Sie Ihren Kassenhersteller, die Trennzeichen in index.xml zu korrigieren."}
 128:
   sev: E
   area: structure
@@ -181,6 +207,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "index.xml is not valid XML", msg: "index.xml cannot be read: {0}", explain: "The description file is broken; the tax office's software cannot use the export.", action: "Export again; if it persists, contact your POS vendor."}
   vi: {title: "index.xml không phải XML hợp lệ", msg: "Không đọc được index.xml: {0}", explain: "File mô tả bị hỏng; phần mềm của cơ quan thuế không dùng được bản xuất.", action: "Xuất lại dữ liệu; nếu vẫn lỗi, liên hệ nhà cung cấp máy tính tiền."}
+  de: {title: "index.xml ist kein gültiges XML", msg: "index.xml kann nicht gelesen werden: {0}", explain: "Die Beschreibungsdatei ist defekt; die Software der Finanzverwaltung kann den Export nicht verwenden.", action: "Exportieren Sie erneut; wenn der Fehler bleibt, wenden Sie sich an Ihren Kassenhersteller."}
 1101:
   sev: W
   area: structure
@@ -188,6 +215,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "CSV file missing", msg: "File {0} is missing.", explain: "A DSFinV-K export always contains all 20 files, even when a file has only its header row.", action: "Export again; the POS must also write empty files."}
   vi: {title: "Thiếu file CSV", msg: "Thiếu file {0}.", explain: "Bản xuất DSFinV-K luôn gồm đủ 20 file, kể cả khi file chỉ có dòng tiêu đề.", action: "Xuất lại; máy tính tiền phải ghi cả các file rỗng."}
+  de: {title: "CSV-Datei fehlt", msg: "Datei {0} fehlt.", explain: "Ein DSFinV-K-Export enthält immer alle 20 Dateien, auch wenn eine Datei nur ihre Kopfzeile hat.", action: "Exportieren Sie erneut; die Kasse muss auch leere Dateien schreiben."}
 1130: &setting_empty
   sev: W
   area: structure
@@ -195,22 +223,27 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Setting empty in index.xml", msg: "Text delimiter for {0} is empty in index.xml. Used: {1}", explain: "A missing setting is replaced by the DSFinV-K standard value.", action: "Ask your POS vendor to fill all settings in index.xml."}
   vi: {title: "Thiết lập trống trong index.xml", msg: "Ký tự bao văn bản của {0} trống trong index.xml. Đã dùng: {1}", explain: "Thiết lập bị thiếu được thay bằng giá trị chuẩn của DSFinV-K.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ thiết lập trong index.xml."}
+  de: {title: "Einstellung in index.xml leer", msg: "Das Textbegrenzungszeichen für {0} ist in index.xml leer. Verwendet: {1}", explain: "Eine fehlende Einstellung wird durch den Standardwert der DSFinV-K ersetzt.", action: "Bitten Sie Ihren Kassenhersteller, alle Einstellungen in index.xml auszufüllen."}
 1131:
   <<: *setting_empty
   en: {title: "Setting empty in index.xml", msg: "Decimal symbol for {0} is empty in index.xml. Used: {1}", explain: "A missing setting is replaced by the DSFinV-K standard value.", action: "Ask your POS vendor to fill all settings in index.xml."}
   vi: {title: "Thiết lập trống trong index.xml", msg: "Dấu thập phân của {0} trống trong index.xml. Đã dùng: {1}", explain: "Thiết lập bị thiếu được thay bằng giá trị chuẩn của DSFinV-K.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ thiết lập trong index.xml."}
+  de: {title: "Einstellung in index.xml leer", msg: "Das Dezimalzeichen für {0} ist in index.xml leer. Verwendet: {1}", explain: "Eine fehlende Einstellung wird durch den Standardwert der DSFinV-K ersetzt.", action: "Bitten Sie Ihren Kassenhersteller, alle Einstellungen in index.xml auszufüllen."}
 1132:
   <<: *setting_empty
   en: {title: "Setting empty in index.xml", msg: "Digit grouping symbol for {0} is empty in index.xml. Used: {1}", explain: "A missing setting is replaced by the DSFinV-K standard value.", action: "Ask your POS vendor to fill all settings in index.xml."}
   vi: {title: "Thiết lập trống trong index.xml", msg: "Dấu phân cách hàng nghìn của {0} trống trong index.xml. Đã dùng: {1}", explain: "Thiết lập bị thiếu được thay bằng giá trị chuẩn của DSFinV-K.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ thiết lập trong index.xml."}
+  de: {title: "Einstellung in index.xml leer", msg: "Das Tausendertrennzeichen für {0} ist in index.xml leer. Verwendet: {1}", explain: "Eine fehlende Einstellung wird durch den Standardwert der DSFinV-K ersetzt.", action: "Bitten Sie Ihren Kassenhersteller, alle Einstellungen in index.xml auszufüllen."}
 1133:
   <<: *setting_empty
   en: {title: "Setting empty in index.xml", msg: "Column delimiter for {0} is empty in index.xml. Used: {1}", explain: "A missing setting is replaced by the DSFinV-K standard value.", action: "Ask your POS vendor to fill all settings in index.xml."}
   vi: {title: "Thiết lập trống trong index.xml", msg: "Dấu phân cột của {0} trống trong index.xml. Đã dùng: {1}", explain: "Thiết lập bị thiếu được thay bằng giá trị chuẩn của DSFinV-K.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ thiết lập trong index.xml."}
+  de: {title: "Einstellung in index.xml leer", msg: "Das Spaltentrennzeichen für {0} ist in index.xml leer. Verwendet: {1}", explain: "Eine fehlende Einstellung wird durch den Standardwert der DSFinV-K ersetzt.", action: "Bitten Sie Ihren Kassenhersteller, alle Einstellungen in index.xml auszufüllen."}
 1134:
   <<: *setting_empty
   en: {title: "Setting empty in index.xml", msg: "Line separator for {0} is empty in index.xml. Used: {1}", explain: "A missing setting is replaced by the DSFinV-K standard value.", action: "Ask your POS vendor to fill all settings in index.xml."}
   vi: {title: "Thiết lập trống trong index.xml", msg: "Ký tự xuống dòng của {0} trống trong index.xml. Đã dùng: {1}", explain: "Thiết lập bị thiếu được thay bằng giá trị chuẩn của DSFinV-K.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ thiết lập trong index.xml."}
+  de: {title: "Einstellung in index.xml leer", msg: "Das Zeilentrennzeichen für {0} ist in index.xml leer. Verwendet: {1}", explain: "Eine fehlende Einstellung wird durch den Standardwert der DSFinV-K ersetzt.", action: "Bitten Sie Ihren Kassenhersteller, alle Einstellungen in index.xml auszufüllen."}
 
 # ---------------------------------------------------------------- field validation
 107:
@@ -220,6 +253,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Field must be empty here", msg: "Field {0} has a value but must be empty in this case. {1}, line {2}.", explain: "Some fields are only allowed for certain types (e.g. REF_Z_NR only for references of type 'Transaktion').", action: "Ask your POS vendor to leave this field empty in this case."}
   vi: {title: "Trường này phải để trống", msg: "Trường {0} có giá trị nhưng trong trường hợp này phải để trống. {1}, dòng {2}.", explain: "Một số trường chỉ được dùng cho một số loại (ví dụ REF_Z_NR chỉ dùng khi tham chiếu loại 'Transaktion').", action: "Yêu cầu nhà cung cấp máy tính tiền để trống trường này trong trường hợp này."}
+  de: {title: "Feld muss hier leer sein", msg: "Feld {0} hat einen Wert, muss in diesem Fall aber leer sein. {1}, Zeile {2}.", explain: "Manche Felder sind nur bei bestimmten Typen erlaubt (z. B. REF_Z_NR nur bei Verweisen vom Typ 'Transaktion').", action: "Bitten Sie Ihren Kassenhersteller, dieses Feld in diesem Fall leer zu lassen."}
 113:
   sev: E
   area: structure
@@ -227,6 +261,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Mandatory field empty", msg: "Field {0} is empty in {1}, line {2}.", explain: "DSFinV-K requires a value here; without it the auditor cannot evaluate the record.", action: "Check the setting in your POS (e.g. company data, register serial number) or ask your POS vendor."}
   vi: {title: "Trường bắt buộc bị trống", msg: "Trường {0} bị trống trong {1}, dòng {2}.", explain: "DSFinV-K yêu cầu phải có giá trị ở đây; thiếu thì cơ quan thuế không đánh giá được dữ liệu.", action: "Kiểm tra thiết lập trên máy tính tiền (ví dụ thông tin công ty, số sê-ri máy) hoặc hỏi nhà cung cấp máy tính tiền."}
+  de: {title: "Pflichtfeld leer", msg: "Feld {0} ist leer in {1}, Zeile {2}.", explain: "Die DSFinV-K verlangt hier einen Wert; ohne ihn kann der Prüfer den Datensatz nicht auswerten.", action: "Prüfen Sie die Einstellung in Ihrer Kasse (z. B. Firmendaten, Seriennummer der Kasse) oder fragen Sie Ihren Kassenhersteller."}
 114:
   sev: E
   area: structure
@@ -234,6 +269,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Value too long", msg: "Field {0} allows {1} characters but has {2}. {3}, line {4}.", explain: "DSFinV-K limits the length of every text field (e.g. country code: 3 letters, 'DEU').", action: "Shorten the entry in the POS settings or ask your POS vendor to use the required format."}
   vi: {title: "Giá trị quá dài", msg: "Trường {0} cho phép {1} ký tự nhưng có {2}. {3}, dòng {4}.", explain: "DSFinV-K giới hạn độ dài mỗi trường văn bản (ví dụ mã quốc gia: 3 chữ cái, 'DEU').", action: "Rút ngắn nội dung trong thiết lập máy tính tiền hoặc yêu cầu nhà cung cấp xuất đúng định dạng."}
+  de: {title: "Wert zu lang", msg: "Feld {0} erlaubt {1} Zeichen, hat aber {2}. {3}, Zeile {4}.", explain: "Die DSFinV-K begrenzt die Länge jedes Textfelds (z. B. Ländercode: 3 Buchstaben, 'DEU').", action: "Kürzen Sie den Eintrag in den Kasseneinstellungen oder bitten Sie Ihren Kassenhersteller, das vorgeschriebene Format zu verwenden."}
 1114:
   sev: W
   area: structure
@@ -241,6 +277,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Value too long (lenient check)", msg: "Field {0} allows {1} characters but has {2}. {3}, line {4}.", explain: "Reported as a warning in the lenient profile.", action: "Shorten the entry in the POS settings or ask your POS vendor."}
   vi: {title: "Giá trị quá dài (kiểm tra nhẹ)", msg: "Trường {0} cho phép {1} ký tự nhưng có {2}. {3}, dòng {4}.", explain: "Được báo là cảnh báo trong chế độ kiểm tra nhẹ.", action: "Rút ngắn nội dung trong thiết lập máy tính tiền hoặc hỏi nhà cung cấp."}
+  de: {title: "Wert zu lang (tolerante Prüfung)", msg: "Feld {0} erlaubt {1} Zeichen, hat aber {2}. {3}, Zeile {4}.", explain: "Im toleranten Profil als Warnung gemeldet.", action: "Kürzen Sie den Eintrag in den Kasseneinstellungen oder fragen Sie Ihren Kassenhersteller."}
 115:
   sev: E
   area: structure
@@ -248,6 +285,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Too many decimal places", msg: "Field {0} allows {1} decimals but has {2}. {3}, line {4}.", explain: "DSFinV-K fixes the number of decimals per amount field.", action: "Ask your POS vendor to round amounts to the allowed decimals."}
   vi: {title: "Quá nhiều chữ số thập phân", msg: "Trường {0} cho phép {1} chữ số thập phân nhưng có {2}. {3}, dòng {4}.", explain: "DSFinV-K quy định số chữ số thập phân cho từng trường số tiền.", action: "Yêu cầu nhà cung cấp máy tính tiền làm tròn đúng số chữ số thập phân cho phép."}
+  de: {title: "Zu viele Nachkommastellen", msg: "Feld {0} erlaubt {1} Nachkommastellen, hat aber {2}. {3}, Zeile {4}.", explain: "Die DSFinV-K legt die Zahl der Nachkommastellen je Betragsfeld fest.", action: "Bitten Sie Ihren Kassenhersteller, Beträge auf die erlaubten Nachkommastellen zu runden."}
 1115:
   sev: W
   area: structure
@@ -255,6 +293,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Too many decimal places (lenient check)", msg: "Field {0} allows {1} decimals but has {2}; extra digits ignored. {3}, line {4}.", explain: "Reported as a warning in the lenient profile.", action: "Ask your POS vendor to round amounts to the allowed decimals."}
   vi: {title: "Quá nhiều chữ số thập phân (kiểm tra nhẹ)", msg: "Trường {0} cho phép {1} chữ số thập phân nhưng có {2}; phần thừa bị bỏ qua. {3}, dòng {4}.", explain: "Được báo là cảnh báo trong chế độ kiểm tra nhẹ.", action: "Yêu cầu nhà cung cấp máy tính tiền làm tròn đúng số chữ số thập phân."}
+  de: {title: "Zu viele Nachkommastellen (tolerante Prüfung)", msg: "Feld {0} erlaubt {1} Nachkommastellen, hat aber {2}; zusätzliche Stellen ignoriert. {3}, Zeile {4}.", explain: "Im toleranten Profil als Warnung gemeldet.", action: "Bitten Sie Ihren Kassenhersteller, Beträge auf die erlaubten Nachkommastellen zu runden."}
 1113:
   sev: W
   area: structure
@@ -262,6 +301,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Extra zero decimals", msg: "Field {0} allows {1} decimals but has {2}; the extra digits are zeros and were ignored. {3}, line {4}.", explain: "Harmless, but not exactly the DSFinV-K format.", action: "No action needed; your POS vendor can tidy the format."}
   vi: {title: "Thừa số 0 thập phân", msg: "Trường {0} cho phép {1} chữ số thập phân nhưng có {2}; phần thừa đều là số 0 nên được bỏ qua. {3}, dòng {4}.", explain: "Không ảnh hưởng, nhưng chưa đúng hoàn toàn định dạng DSFinV-K.", action: "Không cần xử lý; nhà cung cấp có thể chỉnh lại định dạng."}
+  de: {title: "Zusätzliche Null-Nachkommastellen", msg: "Feld {0} erlaubt {1} Nachkommastellen, hat aber {2}; die zusätzlichen Stellen sind Nullen und wurden ignoriert. {3}, Zeile {4}.", explain: "Unschädlich, aber nicht genau das DSFinV-K-Format.", action: "Kein Handlungsbedarf; Ihr Kassenhersteller kann das Format bereinigen."}
 116:
   sev: E
   area: structure
@@ -269,6 +309,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Value not allowed", msg: "Field {0} has the value '{1}', which is not in the DSFinV-K list. {2}, line {3}.", explain: "Fields like BON_TYP, GV_TYP or ZAHLART_TYP only accept the exact values defined by DSFinV-K (e.g. 'Bar', 'Unbar', 'ECKarte').", action: "Ask your POS vendor to map its internal names to the DSFinV-K values."}
   vi: {title: "Giá trị không được phép", msg: "Trường {0} có giá trị '{1}', không thuộc danh sách của DSFinV-K. {2}, dòng {3}.", explain: "Các trường như BON_TYP, GV_TYP, ZAHLART_TYP chỉ nhận đúng các giá trị DSFinV-K quy định (ví dụ 'Bar', 'Unbar', 'ECKarte').", action: "Yêu cầu nhà cung cấp máy tính tiền chuyển tên nội bộ sang đúng giá trị DSFinV-K."}
+  de: {title: "Wert nicht erlaubt", msg: "Feld {0} hat den Wert '{1}', der nicht in der DSFinV-K-Liste steht. {2}, Zeile {3}.", explain: "Felder wie BON_TYP, GV_TYP oder ZAHLART_TYP akzeptieren nur die genauen, in der DSFinV-K festgelegten Werte (z. B. 'Bar', 'Unbar', 'ECKarte').", action: "Bitten Sie Ihren Kassenhersteller, seine internen Bezeichnungen auf die DSFinV-K-Werte abzubilden."}
 117:
   sev: E
   area: structure
@@ -276,6 +317,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Not Base64", msg: "Field {0} is not Base64-encoded: '{1}'. {2}, line {3}.", explain: "Signatures, keys and certificates must be Base64 text; otherwise they cannot be verified.", action: "Ask your POS vendor to export TSE data in Base64."}
   vi: {title: "Không phải mã Base64", msg: "Trường {0} không mã hóa Base64: '{1}'. {2}, dòng {3}.", explain: "Chữ ký, khóa và chứng thư phải ở dạng Base64; nếu không thì không kiểm tra được.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất dữ liệu TSE ở dạng Base64."}
+  de: {title: "Nicht Base64", msg: "Feld {0} ist nicht Base64-kodiert: '{1}'. {2}, Zeile {3}.", explain: "Signaturen, Schlüssel und Zertifikate müssen Base64-Text sein, sonst können sie nicht geprüft werden.", action: "Bitten Sie Ihren Kassenhersteller, die TSE-Daten in Base64 zu exportieren."}
 118:
   sev: E
   area: structure
@@ -283,6 +325,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Invalid date/time", msg: "Field {0} is not a valid ISO 8601 date/time: '{1}'. {2}, line {3}.", explain: "Dates must look like 2026-01-05T19:00:01+01:00 (no 'AM/PM', no 'SA/CH').", action: "Ask your POS vendor to write dates in ISO 8601 format."}
   vi: {title: "Ngày giờ không hợp lệ", msg: "Trường {0} không phải ngày giờ ISO 8601 hợp lệ: '{1}'. {2}, dòng {3}.", explain: "Ngày giờ phải có dạng 2026-01-05T19:00:01+01:00 (không dùng 'AM/PM' hay 'SA/CH').", action: "Yêu cầu nhà cung cấp máy tính tiền ghi ngày giờ theo chuẩn ISO 8601."}
+  de: {title: "Ungültiges Datum/Uhrzeit", msg: "Feld {0} ist kein gültiges Datum/Uhrzeit nach ISO 8601: '{1}'. {2}, Zeile {3}.", explain: "Datumsangaben müssen wie 2026-01-05T19:00:01+01:00 aussehen (kein 'AM/PM', kein 'SA/CH').", action: "Bitten Sie Ihren Kassenhersteller, Datumsangaben im Format ISO 8601 zu schreiben."}
 119:
   sev: E
   area: structure
@@ -290,6 +333,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "TSE time not in the fixed format", msg: "Field {0} must have the format {1}: '{2}'. {3}, line {4}.", explain: "TSE times must be written exactly as the TSE returned them, in UTC with milliseconds.", action: "Ask your POS vendor to write TSE times as YYYY-MM-DDThh:mm:ss.fffZ."}
   vi: {title: "Thời gian TSE sai định dạng cố định", msg: "Trường {0} phải có định dạng {1}: '{2}'. {3}, dòng {4}.", explain: "Thời gian TSE phải được ghi đúng như TSE trả về, theo giờ UTC và có mili giây.", action: "Yêu cầu nhà cung cấp máy tính tiền ghi thời gian TSE dạng YYYY-MM-DDThh:mm:ss.fffZ."}
+  de: {title: "TSE-Zeit nicht im festen Format", msg: "Feld {0} muss das Format {1} haben: '{2}'. {3}, Zeile {4}.", explain: "TSE-Zeiten müssen genau so geschrieben werden, wie die TSE sie geliefert hat: in UTC mit Millisekunden.", action: "Bitten Sie Ihren Kassenhersteller, TSE-Zeiten als YYYY-MM-DDThh:mm:ss.fffZ zu schreiben."}
 1119:
   sev: W
   area: structure
@@ -297,6 +341,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "TSE time not in the fixed format (lenient check)", msg: "Field {0} should have the format {1}: '{2}'. {3}, line {4}.", explain: "Reported as a warning in the lenient profile.", action: "Ask your POS vendor to write TSE times as YYYY-MM-DDThh:mm:ss.fffZ."}
   vi: {title: "Thời gian TSE sai định dạng (kiểm tra nhẹ)", msg: "Trường {0} nên có định dạng {1}: '{2}'. {3}, dòng {4}.", explain: "Được báo là cảnh báo trong chế độ kiểm tra nhẹ.", action: "Yêu cầu nhà cung cấp máy tính tiền ghi thời gian TSE dạng YYYY-MM-DDThh:mm:ss.fffZ."}
+  de: {title: "TSE-Zeit nicht im festen Format (tolerante Prüfung)", msg: "Feld {0} sollte das Format {1} haben: '{2}'. {3}, Zeile {4}.", explain: "Im toleranten Profil als Warnung gemeldet.", action: "Bitten Sie Ihren Kassenhersteller, TSE-Zeiten als YYYY-MM-DDThh:mm:ss.fffZ zu schreiben."}
 120:
   sev: E
   area: structure
@@ -304,6 +349,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Wrong format", msg: "Field {0} does not match the required format ({1}): '{2}'. {3}, line {4}.", explain: "E.g. country codes are 3 letters ('DEU'), currencies 3 letters ('EUR', 'VND'), VAT IDs start with the country code ('DE…').", action: "Correct the entry in the POS settings or ask your POS vendor."}
   vi: {title: "Sai định dạng", msg: "Trường {0} không đúng định dạng yêu cầu ({1}): '{2}'. {3}, dòng {4}.", explain: "Ví dụ mã quốc gia gồm 3 chữ cái ('DEU'), mã tiền tệ 3 chữ cái ('EUR', 'VND'), mã số thuế VAT bắt đầu bằng mã quốc gia ('DE…').", action: "Sửa thông tin trong thiết lập máy tính tiền hoặc hỏi nhà cung cấp."}
+  de: {title: "Falsches Format", msg: "Feld {0} entspricht nicht dem vorgeschriebenen Format ({1}): '{2}'. {3}, Zeile {4}.", explain: "Z. B. sind Ländercodes 3 Buchstaben ('DEU'), Währungen 3 Buchstaben ('EUR', 'VND'), USt-IdNr. beginnen mit dem Ländercode ('DE…').", action: "Korrigieren Sie den Eintrag in den Kasseneinstellungen oder fragen Sie Ihren Kassenhersteller."}
 123:
   sev: E
   area: structure
@@ -311,6 +357,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Not a number", msg: "Field {0} cannot be read as a number: '{1}'. {2}, line {3}.", explain: "Amounts must use the decimal symbol from index.xml (normally '.') and no other characters.", action: "Ask your POS vendor to write numbers in the declared format (e.g. 2720.00, not 2.720,00)."}
   vi: {title: "Không phải là số", msg: "Trường {0} không đọc được thành số: '{1}'. {2}, dòng {3}.", explain: "Số tiền phải dùng đúng dấu thập phân khai báo trong index.xml (thường là '.') và không có ký tự khác.", action: "Yêu cầu nhà cung cấp máy tính tiền ghi số đúng định dạng (ví dụ 2720.00, không phải 2.720,00)."}
+  de: {title: "Keine Zahl", msg: "Feld {0} kann nicht als Zahl gelesen werden: '{1}'. {2}, Zeile {3}.", explain: "Beträge müssen das Dezimalzeichen aus index.xml (normalerweise '.') und keine anderen Zeichen verwenden.", action: "Bitten Sie Ihren Kassenhersteller, Zahlen im angegebenen Format zu schreiben (z. B. 2720.00, nicht 2.720,00)."}
 1100:
   sev: W
   area: structure
@@ -318,6 +365,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Time without time zone", msg: "Field {0} has times without time zone (e.g. '{1}', {2}, line {3}).", explain: "It is unclear whether these are German local time or UTC. For BON_START/BON_ENDE local time is normal per DSFinV-K.", action: "Optional: ask your POS vendor to add the offset (e.g. +01:00)."}
   vi: {title: "Thời gian không có múi giờ", msg: "Trường {0} có thời gian không ghi múi giờ (ví dụ '{1}', {2}, dòng {3}).", explain: "Không rõ đây là giờ Đức hay giờ UTC. Với BON_START/BON_ENDE, giờ địa phương là bình thường theo DSFinV-K.", action: "Không bắt buộc: có thể yêu cầu nhà cung cấp ghi thêm múi giờ (ví dụ +01:00)."}
+  de: {title: "Zeit ohne Zeitzone", msg: "Feld {0} enthält Zeiten ohne Zeitzone (z. B. '{1}', {2}, Zeile {3}).", explain: "Unklar ist, ob es deutsche Ortszeit oder UTC ist. Für BON_START/BON_ENDE ist Ortszeit laut DSFinV-K üblich.", action: "Optional: Bitten Sie Ihren Kassenhersteller, den Zeitversatz zu ergänzen (z. B. +01:00)."}
 1120:
   sev: W
   area: signatures
@@ -325,6 +373,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "TSE serial number in Base64", msg: "Field {0} should be hexadecimal; Base64 was converted: {1} → {2}. {3}, line {4}.", explain: "DSFinV-K expects the TSE serial number in hex.", action: "Ask your POS vendor to export the serial number in hex."}
   vi: {title: "Số sê-ri TSE ở dạng Base64", msg: "Trường {0} phải ở dạng thập lục phân; đã chuyển từ Base64: {1} → {2}. {3}, dòng {4}.", explain: "DSFinV-K yêu cầu số sê-ri TSE ở dạng hex.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất số sê-ri dạng hex."}
+  de: {title: "TSE-Seriennummer in Base64", msg: "Feld {0} sollte hexadezimal sein; Base64 wurde umgewandelt: {1} → {2}. {3}, Zeile {4}.", explain: "Die DSFinV-K erwartet die TSE-Seriennummer hexadezimal.", action: "Bitten Sie Ihren Kassenhersteller, die Seriennummer hexadezimal zu exportieren."}
 1121:
   sev: W
   area: certificates
@@ -332,6 +381,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Certificate in PEM format", msg: "Field {0} contains a {1} certificate; header and footer were removed. {2}, line {3}.", explain: "DSFinV-K expects plain Base64 without '-----BEGIN CERTIFICATE-----'.", action: "Ask your POS vendor to export the certificate as plain Base64."}
   vi: {title: "Chứng thư ở định dạng PEM", msg: "Trường {0} chứa chứng thư dạng {1}; đã bỏ phần đầu và cuối. {2}, dòng {3}.", explain: "DSFinV-K yêu cầu Base64 thuần, không có '-----BEGIN CERTIFICATE-----'.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất chứng thư dạng Base64 thuần."}
+  de: {title: "Zertifikat im PEM-Format", msg: "Feld {0} enthält ein {1}-Zertifikat; Kopf- und Fußzeile wurden entfernt. {2}, Zeile {3}.", explain: "Die DSFinV-K erwartet reines Base64 ohne '-----BEGIN CERTIFICATE-----'.", action: "Bitten Sie Ihren Kassenhersteller, das Zertifikat als reines Base64 zu exportieren."}
 1122:
   sev: W
   area: signatures
@@ -339,6 +389,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Register serial number has forbidden characters", msg: "Field {0} contains characters not allowed since DSFinV-K 2.3 (e.g. '/' or '_'): '{1}'. {2}, line {3}.", explain: "The serial number is used as ClientId in the TSE and must be a plain printable string.", action: "Change the serial number in the POS setup (letters, digits, '-' only) — before the TSE is used with it."}
   vi: {title: "Số sê-ri máy tính tiền có ký tự không cho phép", msg: "Trường {0} chứa ký tự không được phép từ DSFinV-K 2.3 (ví dụ '/' hoặc '_'): '{1}'. {2}, dòng {3}.", explain: "Số sê-ri được dùng làm ClientId trong TSE và chỉ được gồm ký tự in được đơn giản.", action: "Đổi số sê-ri trong thiết lập máy tính tiền (chỉ chữ, số, '-') — trước khi TSE sử dụng số này."}
+  de: {title: "Seriennummer der Kasse enthält verbotene Zeichen", msg: "Feld {0} enthält Zeichen, die seit DSFinV-K 2.3 nicht erlaubt sind (z. B. '/' oder '_'): '{1}'. {2}, Zeile {3}.", explain: "Die Seriennummer wird als ClientId in der TSE verwendet und muss eine einfache druckbare Zeichenfolge sein.", action: "Ändern Sie die Seriennummer in der Kasseneinrichtung (nur Buchstaben, Ziffern, '-') — bevor die TSE damit verwendet wird."}
 
 # ---------------------------------------------------------------- linking
 105:
@@ -348,6 +399,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "No closing found", msg: "No cash register closing (cashpointclosing.csv) could be read.", explain: "Every check is organised per closing; without closings nothing can be evaluated.", action: "Check that the export contains closings for the period, or ask your POS vendor."}
   vi: {title: "Không có khóa sổ nào", msg: "Không đọc được khóa sổ nào (cashpointclosing.csv).", explain: "Mọi kiểm tra đều theo từng khóa sổ; không có khóa sổ thì không đánh giá được gì.", action: "Kiểm tra bản xuất có chứa khóa sổ của giai đoạn cần kiểm, hoặc hỏi nhà cung cấp."}
+  de: {title: "Kein Kassenabschluss gefunden", msg: "Es konnte kein Kassenabschluss (cashpointclosing.csv) gelesen werden.", explain: "Jede Prüfung ist nach Kassenabschlüssen gegliedert; ohne Kassenabschlüsse kann nichts ausgewertet werden.", action: "Prüfen Sie, ob der Export Kassenabschlüsse für den Zeitraum enthält, oder fragen Sie Ihren Kassenhersteller."}
 108:
   sev: E
   area: structure
@@ -355,6 +407,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "More than one entry per closing", msg: "{0} may contain only one row per closing; the first row is in line {1}.", explain: "cashpointclosing, location and cashregister must have exactly one row per closing. Extra rows were ignored.", action: "Ask your POS vendor to remove duplicate rows."}
   vi: {title: "Nhiều hơn một dòng cho một khóa sổ", msg: "{0} chỉ được có một dòng cho mỗi khóa sổ; dòng đầu tiên ở dòng {1}.", explain: "cashpointclosing, location và cashregister phải có đúng một dòng cho mỗi khóa sổ. Các dòng thừa bị bỏ qua.", action: "Yêu cầu nhà cung cấp máy tính tiền bỏ các dòng trùng."}
+  de: {title: "Mehr als ein Eintrag je Kassenabschluss", msg: "{0} darf je Kassenabschluss nur eine Zeile enthalten; die erste Zeile steht in Zeile {1}.", explain: "cashpointclosing, location und cashregister müssen je Kassenabschluss genau eine Zeile haben. Zusätzliche Zeilen wurden ignoriert.", action: "Bitten Sie Ihren Kassenhersteller, doppelte Zeilen zu entfernen."}
 109:
   sev: E
   area: structure
@@ -362,6 +415,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Duplicate key", msg: "{0} '{1}' appears twice. {2}, line {3}.", explain: "Each receipt (BON_ID) and each line (POS_ZEILE) must be unique. Duplicates were ignored and are missing from the checks.", action: "Ask your POS vendor urgently: duplicate receipt numbers look like manipulation to an auditor."}
   vi: {title: "Khóa bị trùng", msg: "{0} '{1}' xuất hiện hai lần. {2}, dòng {3}.", explain: "Mỗi phiếu (BON_ID) và mỗi dòng hàng (POS_ZEILE) phải là duy nhất. Dòng trùng bị bỏ qua và không được kiểm tra.", action: "Hỏi nhà cung cấp máy tính tiền ngay: số phiếu trùng nhau trông giống gian lận đối với cơ quan thuế."}
+  de: {title: "Doppelter Schlüssel", msg: "{0} '{1}' kommt zweimal vor. {2}, Zeile {3}.", explain: "Jeder Beleg (BON_ID) und jede Position (POS_ZEILE) muss eindeutig sein. Doppelte wurden ignoriert und fehlen in den Prüfungen.", action: "Wenden Sie sich dringend an Ihren Kassenhersteller: Doppelte Belegnummern wirken auf einen Prüfer wie Manipulation."}
 112:
   sev: E
   area: structure
@@ -369,6 +423,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Incomplete key", msg: "The row in line {0} of {1} has an incomplete key and was ignored.", explain: "Every row needs Z_KASSE_ID, Z_ERSTELLUNG and Z_NR (plus BON_ID / POS_ZEILE where applicable) to belong to a closing.", action: "Ask your POS vendor to fill the key fields in every row (Z_KASSE_ID must not be empty)."}
   vi: {title: "Khóa không đầy đủ", msg: "Dòng {0} trong {1} có khóa không đầy đủ và đã bị bỏ qua.", explain: "Mỗi dòng cần Z_KASSE_ID, Z_ERSTELLUNG và Z_NR (và BON_ID / POS_ZEILE nếu có) để thuộc về một khóa sổ.", action: "Yêu cầu nhà cung cấp máy tính tiền điền đủ các trường khóa trong mỗi dòng (Z_KASSE_ID không được để trống)."}
+  de: {title: "Unvollständiger Schlüssel", msg: "Die Zeile {0} in {1} hat einen unvollständigen Schlüssel und wurde ignoriert.", explain: "Jede Zeile braucht Z_KASSE_ID, Z_ERSTELLUNG und Z_NR (dazu BON_ID / POS_ZEILE, wo zutreffend), um zu einem Kassenabschluss zu gehören.", action: "Bitten Sie Ihren Kassenhersteller, die Schlüsselfelder in jeder Zeile zu füllen (Z_KASSE_ID darf nicht leer sein)."}
 122:
   sev: E
   area: structure
@@ -376,6 +431,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Rows cannot be linked to a closing", msg: "No closing for key {0}. {1}", explain: "These rows carry a closing key that does not exist in cashpointclosing.csv — usually Z_ERSTELLUNG is written differently in different files.", action: "Ask your POS vendor to write Z_KASSE_ID, Z_ERSTELLUNG and Z_NR identically in all 20 files."}
   vi: {title: "Không ghép được dòng vào khóa sổ", msg: "Không có khóa sổ cho khóa {0}. {1}", explain: "Các dòng này mang khóa không có trong cashpointclosing.csv — thường do Z_ERSTELLUNG được ghi khác nhau giữa các file.", action: "Yêu cầu nhà cung cấp máy tính tiền ghi Z_KASSE_ID, Z_ERSTELLUNG và Z_NR giống hệt nhau trong cả 20 file."}
+  de: {title: "Zeilen keinem Kassenabschluss zuzuordnen", msg: "Kein Kassenabschluss für den Schlüssel {0}. {1}", explain: "Diese Zeilen tragen einen Abschlussschlüssel, den es in cashpointclosing.csv nicht gibt — meist ist Z_ERSTELLUNG in verschiedenen Dateien unterschiedlich geschrieben.", action: "Bitten Sie Ihren Kassenhersteller, Z_KASSE_ID, Z_ERSTELLUNG und Z_NR in allen 20 Dateien identisch zu schreiben."}
 129:
   sev: E
   area: structure
@@ -383,6 +439,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing without location or register data", msg: "This closing has no row in location.csv or cashregister.csv; it could not be checked.", explain: "Without the register (serial number, base currency) the receipts and signatures cannot be evaluated.", action: "Ask your POS vendor to export location and register data for every closing."}
   vi: {title: "Khóa sổ thiếu thông tin địa điểm hoặc máy", msg: "Khóa sổ này không có dòng trong location.csv hoặc cashregister.csv; không thể kiểm tra.", explain: "Thiếu thông tin máy (số sê-ri, đồng tiền chính) thì không kiểm tra được phiếu và chữ ký.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất thông tin địa điểm và máy cho mỗi khóa sổ."}
+  de: {title: "Kassenabschluss ohne Standort- oder Kassendaten", msg: "Dieser Kassenabschluss hat keine Zeile in location.csv oder cashregister.csv; er konnte nicht geprüft werden.", explain: "Ohne die Kasse (Seriennummer, Basiswährung) können Belege und Signaturen nicht ausgewertet werden.", action: "Bitten Sie Ihren Kassenhersteller, Standort- und Kassendaten für jeden Kassenabschluss zu exportieren."}
 529:
   sev: E
   area: structure
@@ -390,6 +447,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Cancellation without reference", msg: "Receipt {0} is marked as cancelled (BON_STORNO = 1) but has no reference to the original receipt.", explain: "Since DSFinV-K 2.3 a cancellation must point to the cancelled receipt (references.csv, POS_ZEILE empty).", action: "Ask your POS vendor to write the reference for every cancellation."}
   vi: {title: "Phiếu hủy không có tham chiếu", msg: "Phiếu {0} được đánh dấu hủy (BON_STORNO = 1) nhưng không tham chiếu tới phiếu gốc.", explain: "Từ DSFinV-K 2.3, phiếu hủy phải trỏ tới phiếu bị hủy (references.csv, POS_ZEILE để trống).", action: "Yêu cầu nhà cung cấp máy tính tiền ghi tham chiếu cho mọi phiếu hủy."}
+  de: {title: "Storno ohne Verweis", msg: "Beleg {0} ist als storniert markiert (BON_STORNO = 1), hat aber keinen Verweis auf den ursprünglichen Beleg.", explain: "Seit DSFinV-K 2.3 muss ein Storno auf den stornierten Beleg verweisen (references.csv, POS_ZEILE leer).", action: "Bitten Sie Ihren Kassenhersteller, für jedes Storno den Verweis zu schreiben."}
 9507:
   sev: W
   area: structure
@@ -397,6 +455,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Rows without parent", msg: "{0}: this row belongs to receipt {1}{2}, which does not exist in the export.", explain: "These details (VAT, payments, prices) cannot be attached to a receipt and are missing from the sums.", action: "Ask your POS vendor to export receipts and their details consistently."}
   vi: {title: "Dòng không có phiếu/dòng hàng gốc", msg: "{0}: dòng này thuộc về phiếu {1}{2}, nhưng phiếu/dòng hàng đó không có trong bản xuất.", explain: "Các chi tiết này (thuế, thanh toán, giá) không gắn được vào phiếu và bị thiếu trong các phép cộng.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất phiếu và chi tiết một cách nhất quán."}
+  de: {title: "Zeilen ohne übergeordneten Beleg", msg: "{0}: Diese Zeile gehört zu Beleg {1}{2}, der im Export nicht vorhanden ist.", explain: "Diese Details (USt, Zahlungen, Preise) können keinem Beleg zugeordnet werden und fehlen in den Summen.", action: "Bitten Sie Ihren Kassenhersteller, Belege und ihre Details übereinstimmend zu exportieren."}
 
 # ---------------------------------------------------------------- sums
 500:
@@ -406,6 +465,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "VAT ID not defined", msg: "VAT ID {1} is used in {0} but not defined in vat.csv.", explain: "Every VAT ID (UST_SCHLUESSEL) used must be listed with its rate. DSFinV-K IDs are fixed (1 = 19 %, 2 = 7 %, …), not the POS's internal IDs.", action: "Ask your POS vendor to use the DSFinV-K VAT IDs and list them in vat.csv."}
   vi: {title: "Mã thuế chưa được định nghĩa", msg: "Mã thuế {1} được dùng trong {0} nhưng không có trong vat.csv.", explain: "Mỗi mã thuế (UST_SCHLUESSEL) được dùng phải có trong danh sách kèm thuế suất. Mã của DSFinV-K là cố định (1 = 19 %, 2 = 7 %, …), không phải mã nội bộ của máy.", action: "Yêu cầu nhà cung cấp máy tính tiền dùng mã thuế DSFinV-K và liệt kê trong vat.csv."}
+  de: {title: "USt-Schlüssel nicht definiert", msg: "USt-Schlüssel {1} wird in {0} verwendet, ist aber nicht in vat.csv definiert.", explain: "Jeder verwendete USt-Schlüssel (UST_SCHLUESSEL) muss mit seinem Satz aufgeführt sein. Die DSFinV-K-Schlüssel sind fest (1 = 19 %, 2 = 7 %, …), nicht die internen Schlüssel der Kasse.", action: "Bitten Sie Ihren Kassenhersteller, die DSFinV-K-USt-Schlüssel zu verwenden und in vat.csv aufzuführen."}
 501:
   sev: E
   area: sums
@@ -413,6 +473,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Gross ≠ net + VAT", msg: "VAT ID {1} in {0}: gross {2} ≠ net + VAT {3}.", explain: "For every VAT rate, gross must be exactly net plus VAT.", action: "Ask your POS vendor to correct the VAT calculation in the export."}
   vi: {title: "Tổng có thuế ≠ chưa thuế + thuế", msg: "Mã thuế {1} trong {0}: tổng có thuế {2} ≠ chưa thuế + thuế {3}.", explain: "Với mỗi thuế suất, tổng có thuế phải đúng bằng tiền chưa thuế cộng tiền thuế.", action: "Yêu cầu nhà cung cấp máy tính tiền sửa cách tính thuế trong bản xuất."}
+  de: {title: "Brutto ≠ Netto + USt", msg: "USt-Schlüssel {1} in {0}: Brutto {2} ≠ Netto + USt {3}.", explain: "Für jeden Steuersatz muss Brutto genau Netto plus USt sein.", action: "Bitten Sie Ihren Kassenhersteller, die USt-Berechnung im Export zu korrigieren."}
 502:
   sev: E
   area: sums
@@ -420,6 +481,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Cash total of the closing does not match", msg: "Sum of cash payment types {0} ≠ Z_SE_BARZAHLUNGEN {1}.", explain: "The cash total of the closing must equal the sum of all 'Bar' payment types.", action: "Ask your POS vendor to check the closing (Z-report) export."}
   vi: {title: "Tổng tiền mặt của khóa sổ không khớp", msg: "Tổng các hình thức tiền mặt {0} ≠ Z_SE_BARZAHLUNGEN {1}.", explain: "Tổng tiền mặt của khóa sổ phải bằng tổng các hình thức thanh toán 'Bar'.", action: "Yêu cầu nhà cung cấp máy tính tiền kiểm tra phần xuất khóa sổ (báo cáo Z)."}
+  de: {title: "Bargeldsumme des Kassenabschlusses stimmt nicht", msg: "Summe der baren Zahlungsarten {0} ≠ Z_SE_BARZAHLUNGEN {1}.", explain: "Die Bargeldsumme des Kassenabschlusses muss der Summe aller Zahlungsarten 'Bar' entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Kassenabschlusses (Z-Bon) zu prüfen."}
 503:
   sev: E
   area: sums
@@ -427,6 +489,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing total does not match", msg: "Sum of business cases {0} ≠ Z_SE_ZAHLUNGEN {1}.", explain: "The total of all business cases (revenue etc.) must equal the total of all payments of the closing.", action: "Ask your POS vendor to check the closing (Z-report) export."}
   vi: {title: "Tổng khóa sổ không khớp", msg: "Tổng các nghiệp vụ {0} ≠ Z_SE_ZAHLUNGEN {1}.", explain: "Tổng các nghiệp vụ (doanh thu, …) phải bằng tổng tất cả thanh toán của khóa sổ.", action: "Yêu cầu nhà cung cấp máy tính tiền kiểm tra phần xuất khóa sổ (báo cáo Z)."}
+  de: {title: "Summe des Kassenabschlusses stimmt nicht", msg: "Summe der Geschäftsvorfälle {0} ≠ Z_SE_ZAHLUNGEN {1}.", explain: "Die Summe aller Geschäftsvorfälle (Umsatz usw.) muss der Summe aller Zahlungen des Kassenabschlusses entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Kassenabschlusses (Z-Bon) zu prüfen."}
 1301:
   sev: W
   area: sums
@@ -434,6 +497,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Closing total differs by rounding", msg: "Business cases and Z_SE_ZAHLUNGEN differ by only {0}.", explain: "Probably a rounding difference.", action: "Ask your POS vendor to round consistently."}
   vi: {title: "Tổng khóa sổ lệch do làm tròn", msg: "Tổng nghiệp vụ và Z_SE_ZAHLUNGEN chỉ lệch {0}.", explain: "Có thể do chênh lệch làm tròn.", action: "Yêu cầu nhà cung cấp máy tính tiền làm tròn thống nhất."}
+  de: {title: "Summe des Kassenabschlusses weicht durch Rundung ab", msg: "Geschäftsvorfälle und Z_SE_ZAHLUNGEN weichen nur um {0} ab.", explain: "Vermutlich eine Rundungsdifferenz.", action: "Bitten Sie Ihren Kassenhersteller, einheitlich zu runden."}
 504:
   sev: E
   area: sums
@@ -441,6 +505,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Receipt total ≠ VAT breakdown", msg: "Receipt {0}: VAT breakdown {1} ≠ receipt total {2}.", explain: "The amounts per VAT rate must add up to the receipt total (UMS_BRUTTO, including VAT).", action: "Ask your POS vendor; UMS_BRUTTO must be the gross total as printed."}
   vi: {title: "Tổng phiếu ≠ tổng theo thuế suất", msg: "Phiếu {0}: tổng theo thuế suất {1} ≠ tổng tiền phiếu {2}.", explain: "Các khoản theo từng thuế suất phải cộng lại bằng tổng tiền phiếu (UMS_BRUTTO, đã gồm thuế).", action: "Hỏi nhà cung cấp máy tính tiền; UMS_BRUTTO phải là tổng có thuế như in trên phiếu."}
+  de: {title: "Belegsumme ≠ USt-Aufteilung", msg: "Beleg {0}: USt-Aufteilung {1} ≠ Belegsumme {2}.", explain: "Die Beträge je Steuersatz müssen die Belegsumme ergeben (UMS_BRUTTO, einschließlich USt).", action: "Fragen Sie Ihren Kassenhersteller; UMS_BRUTTO muss die gedruckte Bruttosumme sein."}
 505:
   sev: E
   area: sums
@@ -448,6 +513,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Payments ≠ receipt total", msg: "Receipt {0}: payments {1} ≠ receipt total {2}.", explain: "The payments of a receipt must add up to its total.", action: "Ask your POS vendor to check payment export (split payments, tips, change)."}
   vi: {title: "Thanh toán ≠ tổng phiếu", msg: "Phiếu {0}: thanh toán {1} ≠ tổng tiền phiếu {2}.", explain: "Các khoản thanh toán của phiếu phải cộng lại bằng tổng tiền phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất thanh toán (trả nhiều lần, tiền boa, tiền thối)."}
+  de: {title: "Zahlungen ≠ Belegsumme", msg: "Beleg {0}: Zahlungen {1} ≠ Belegsumme {2}.", explain: "Die Zahlungen eines Belegs müssen seine Summe ergeben.", action: "Bitten Sie Ihren Kassenhersteller, den Export der Zahlungen zu prüfen (Teilzahlungen, Trinkgeld, Rückgeld)."}
 506:
   sev: E
   area: sums
@@ -455,6 +521,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Price components ≠ unit price", msg: "Receipt {0}, line {1}: base price + discounts + surcharges {2} ≠ unit price {3}.", explain: "The price details (itemamounts) must add up to the unit price STK_BR.", action: "Ask your POS vendor to check discounts/surcharges in the export."}
   vi: {title: "Thành phần giá ≠ đơn giá", msg: "Phiếu {0}, dòng {1}: giá gốc + giảm giá + phụ phí {2} ≠ đơn giá {3}.", explain: "Các chi tiết giá (itemamounts) phải cộng lại bằng đơn giá STK_BR.", action: "Yêu cầu nhà cung cấp kiểm tra giảm giá/phụ phí trong bản xuất."}
+  de: {title: "Preisbestandteile ≠ Stückpreis", msg: "Beleg {0}, Position {1}: Grundpreis + Rabatte + Aufschläge {2} ≠ Stückpreis {3}.", explain: "Die Preisdetails (itemamounts) müssen den Stückpreis STK_BR ergeben.", action: "Bitten Sie Ihren Kassenhersteller, Rabatte/Aufschläge im Export zu prüfen."}
 1302:
   sev: W
   area: sums
@@ -462,6 +529,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Price components differ by rounding", msg: "Receipt {0}, line {1}: price components and unit price differ by only {2}.", explain: "Probably rounding with the net-price method.", action: "Ask your POS vendor to round consistently."}
   vi: {title: "Thành phần giá lệch do làm tròn", msg: "Phiếu {0}, dòng {1}: thành phần giá và đơn giá chỉ lệch {2}.", explain: "Có thể do làm tròn khi tính theo giá chưa thuế.", action: "Yêu cầu nhà cung cấp làm tròn thống nhất."}
+  de: {title: "Preisbestandteile weichen durch Rundung ab", msg: "Beleg {0}, Position {1}: Preisbestandteile und Stückpreis weichen nur um {2} ab.", explain: "Vermutlich Rundung bei der Nettopreismethode.", action: "Bitten Sie Ihren Kassenhersteller, einheitlich zu runden."}
 507:
   sev: E
   area: sums
@@ -469,6 +537,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Line amount ≠ unit price × quantity", msg: "Receipt {0}, line {1}: line amount {2} ≠ unit price × quantity / factor {3}.", explain: "The line total must equal STK_BR × MENGE / FAKTOR (FAKTOR is the reference quantity, e.g. 1.500 for '5 € per 1.5 kg').", action: "Ask your POS vendor to check MENGE, FAKTOR and STK_BR."}
   vi: {title: "Tiền dòng hàng ≠ đơn giá × số lượng", msg: "Phiếu {0}, dòng {1}: tiền dòng {2} ≠ đơn giá × số lượng / hệ số {3}.", explain: "Tiền dòng phải bằng STK_BR × MENGE / FAKTOR (FAKTOR là lượng tham chiếu của giá, ví dụ 1.500 cho '5 € / 1,5 kg').", action: "Yêu cầu nhà cung cấp kiểm tra MENGE, FAKTOR và STK_BR."}
+  de: {title: "Positionsbetrag ≠ Stückpreis × Menge", msg: "Beleg {0}, Position {1}: Positionsbetrag {2} ≠ Stückpreis × Menge / Faktor {3}.", explain: "Die Positionssumme muss STK_BR × MENGE / FAKTOR entsprechen (FAKTOR ist die Bezugsmenge, z. B. 1.500 für '5 € je 1,5 kg').", action: "Bitten Sie Ihren Kassenhersteller, MENGE, FAKTOR und STK_BR zu prüfen."}
 1303:
   sev: W
   area: sums
@@ -476,6 +545,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Line amount differs by rounding", msg: "Receipt {0}, line {1}: line amount and unit price × quantity differ by only {2}.", explain: "Probably a rounding difference.", action: "Ask your POS vendor to round consistently."}
   vi: {title: "Tiền dòng hàng lệch do làm tròn", msg: "Phiếu {0}, dòng {1}: tiền dòng và đơn giá × số lượng chỉ lệch {2}.", explain: "Có thể do chênh lệch làm tròn.", action: "Yêu cầu nhà cung cấp làm tròn thống nhất."}
+  de: {title: "Positionsbetrag weicht durch Rundung ab", msg: "Beleg {0}, Position {1}: Positionsbetrag und Stückpreis × Menge weichen nur um {2} ab.", explain: "Vermutlich eine Rundungsdifferenz.", action: "Bitten Sie Ihren Kassenhersteller, einheitlich zu runden."}
 508:
   sev: E
   area: sums
@@ -483,6 +553,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "VAT rate on lines missing on receipt", msg: "Receipt {0}: VAT ID(s) {1} appear on lines but not in the receipt's VAT breakdown.", explain: "Every VAT rate used on the lines must also appear in transactions_vat for the receipt.", action: "Ask your POS vendor to check the receipt VAT export."}
   vi: {title: "Thuế suất ở dòng hàng không có trên phiếu", msg: "Phiếu {0}: mã thuế {1} có ở dòng hàng nhưng không có trong tổng thuế của phiếu.", explain: "Mọi thuế suất dùng ở dòng hàng phải xuất hiện trong transactions_vat của phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất thuế của phiếu."}
+  de: {title: "Steuersatz der Positionen fehlt im Beleg", msg: "Beleg {0}: USt-Schlüssel {1} kommen in Positionen vor, aber nicht in der USt-Aufteilung des Belegs.", explain: "Jeder Steuersatz, der in den Positionen verwendet wird, muss auch in transactions_vat für den Beleg stehen.", action: "Bitten Sie Ihren Kassenhersteller, den USt-Export der Belege zu prüfen."}
 509:
   sev: E
   area: sums
@@ -490,6 +561,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Lines ≠ receipt per VAT rate", msg: "Receipt {0}, VAT ID {1}: lines {2} ≠ receipt {3}.", explain: "Per VAT rate, the sum of the lines must equal the receipt's amount.", action: "Ask your POS vendor to check lines and receipt totals."}
   vi: {title: "Tổng dòng hàng ≠ phiếu theo thuế suất", msg: "Phiếu {0}, mã thuế {1}: dòng hàng {2} ≠ phiếu {3}.", explain: "Theo từng thuế suất, tổng các dòng hàng phải bằng số tiền trên phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra dòng hàng và tổng phiếu."}
+  de: {title: "Positionen ≠ Beleg je Steuersatz", msg: "Beleg {0}, USt-Schlüssel {1}: Positionen {2} ≠ Beleg {3}.", explain: "Je Steuersatz muss die Summe der Positionen dem Betrag des Belegs entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, Positionen und Belegsummen zu prüfen."}
 1304:
   sev: W
   area: sums
@@ -497,6 +569,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Lines differ from receipt by rounding", msg: "Receipt {0}: lines and receipt differ by only {1} for VAT ID {2}.", explain: "Probably a rounding difference.", action: "Ask your POS vendor to round consistently."}
   vi: {title: "Dòng hàng lệch phiếu do làm tròn", msg: "Phiếu {0}: dòng hàng và phiếu chỉ lệch {1} ở mã thuế {2}.", explain: "Có thể do chênh lệch làm tròn.", action: "Yêu cầu nhà cung cấp làm tròn thống nhất."}
+  de: {title: "Positionen weichen durch Rundung vom Beleg ab", msg: "Beleg {0}: Positionen und Beleg weichen für USt-Schlüssel {2} nur um {1} ab.", explain: "Vermutlich eine Rundungsdifferenz.", action: "Bitten Sie Ihren Kassenhersteller, einheitlich zu runden."}
 518:
   sev: E
   area: sums
@@ -504,6 +577,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing VAT ≠ sum of receipts", msg: "VAT ID {0}: receipts {1} ≠ closing {2}.", explain: "Per VAT rate, the closing (businesscases) must equal the sum of all receipts of type 'Beleg'.", action: "Ask your POS vendor to check the Z-report export."}
   vi: {title: "Thuế khóa sổ ≠ tổng các phiếu", msg: "Mã thuế {0}: các phiếu {1} ≠ khóa sổ {2}.", explain: "Theo từng thuế suất, khóa sổ (businesscases) phải bằng tổng các phiếu loại 'Beleg'.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất báo cáo Z."}
+  de: {title: "USt des Kassenabschlusses ≠ Summe der Belege", msg: "USt-Schlüssel {0}: Belege {1} ≠ Kassenabschluss {2}.", explain: "Je Steuersatz muss der Kassenabschluss (businesscases) der Summe aller Belege vom Typ 'Beleg' entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Z-Bons zu prüfen."}
 1300:
   sev: W
   area: sums
@@ -511,6 +585,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Closing VAT differs by rounding", msg: "VAT ID {0}: closing and receipts differ by only {1}.", explain: "Probably a rounding difference.", action: "Ask your POS vendor to round consistently."}
   vi: {title: "Thuế khóa sổ lệch do làm tròn", msg: "Mã thuế {0}: khóa sổ và các phiếu chỉ lệch {1}.", explain: "Có thể do chênh lệch làm tròn.", action: "Yêu cầu nhà cung cấp làm tròn thống nhất."}
+  de: {title: "USt des Kassenabschlusses weicht durch Rundung ab", msg: "USt-Schlüssel {0}: Kassenabschluss und Belege weichen nur um {1} ab.", explain: "Vermutlich eine Rundungsdifferenz.", action: "Bitten Sie Ihren Kassenhersteller, einheitlich zu runden."}
 519:
   sev: E
   area: sums
@@ -518,6 +593,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing cash ≠ cash of receipts", msg: "Cash in receipts {0} ≠ cash in closing {1}.", explain: "The cash total of the closing must equal all cash payments of the receipts.", action: "Ask your POS vendor to check the Z-report export."}
   vi: {title: "Tiền mặt khóa sổ ≠ tiền mặt các phiếu", msg: "Tiền mặt trên các phiếu {0} ≠ tiền mặt khóa sổ {1}.", explain: "Tổng tiền mặt của khóa sổ phải bằng tổng thanh toán tiền mặt của các phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất báo cáo Z."}
+  de: {title: "Bargeld des Kassenabschlusses ≠ Bargeld der Belege", msg: "Bargeld in den Belegen {0} ≠ Bargeld im Kassenabschluss {1}.", explain: "Die Bargeldsumme des Kassenabschlusses muss allen Barzahlungen der Belege entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Z-Bons zu prüfen."}
 520:
   sev: E
   area: sums
@@ -525,6 +601,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing non-cash ≠ non-cash of receipts", msg: "Non-cash in receipts {0} ≠ non-cash in closing {1}.", explain: "Card and other non-cash payments of the closing must equal those of the receipts.", action: "Ask your POS vendor to check the Z-report export."}
   vi: {title: "Không tiền mặt khóa sổ ≠ các phiếu", msg: "Thanh toán không tiền mặt trên các phiếu {0} ≠ khóa sổ {1}.", explain: "Thanh toán thẻ và không tiền mặt của khóa sổ phải bằng tổng của các phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất báo cáo Z."}
+  de: {title: "Unbares des Kassenabschlusses ≠ Unbares der Belege", msg: "Unbar in den Belegen {0} ≠ unbar im Kassenabschluss {1}.", explain: "Karten- und andere unbare Zahlungen des Kassenabschlusses müssen denen der Belege entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Z-Bons zu prüfen."}
 521:
   sev: E
   area: sums
@@ -532,6 +609,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Foreign currency missing in closing", msg: "Currency {0} is used in receipts but missing in cash_per_currency.csv.", explain: "Every cash currency received must appear in the closing's cash count.", action: "Ask your POS vendor to export cash per currency."}
   vi: {title: "Ngoại tệ thiếu trong khóa sổ", msg: "Tiền tệ {0} có trên phiếu nhưng không có trong cash_per_currency.csv.", explain: "Mọi loại tiền mặt đã nhận phải có trong bảng tiền mặt của khóa sổ.", action: "Yêu cầu nhà cung cấp xuất tiền mặt theo từng loại tiền."}
+  de: {title: "Fremdwährung fehlt im Kassenabschluss", msg: "Währung {0} wird in Belegen verwendet, fehlt aber in cash_per_currency.csv.", explain: "Jede bar eingenommene Währung muss im Kassenbestand des Kassenabschlusses erscheinen.", action: "Bitten Sie Ihren Kassenhersteller, das Bargeld je Währung zu exportieren."}
 522:
   sev: E
   area: sums
@@ -539,6 +617,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Foreign cash ≠ receipts", msg: "Currency {0}: receipts {1} ≠ closing {2}.", explain: "Cash in a foreign currency must equal the receipts paid in that currency.", action: "Ask your POS vendor to check the currency export."}
   vi: {title: "Ngoại tệ khóa sổ ≠ các phiếu", msg: "Tiền tệ {0}: các phiếu {1} ≠ khóa sổ {2}.", explain: "Tiền mặt ngoại tệ phải bằng tổng các phiếu thanh toán bằng loại tiền đó.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất ngoại tệ."}
+  de: {title: "Fremdwährungs-Bargeld ≠ Belege", msg: "Währung {0}: Belege {1} ≠ Kassenabschluss {2}.", explain: "Bargeld in einer Fremdwährung muss den in dieser Währung bezahlten Belegen entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Währungsexport zu prüfen."}
 523:
   sev: E
   area: sums
@@ -546,6 +625,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Base-currency cash ≠ receipts", msg: "Cash in base currency: receipts {0} ≠ closing {1}.{2}", explain: "The cash in EUR of the closing must equal the EUR cash of the receipts.", action: "Ask your POS vendor to check the Z-report export."}
   vi: {title: "Tiền mặt đồng tiền chính ≠ các phiếu", msg: "Tiền mặt đồng tiền chính: các phiếu {0} ≠ khóa sổ {1}.{2}", explain: "Tiền mặt EUR của khóa sổ phải bằng tiền mặt EUR của các phiếu.", action: "Yêu cầu nhà cung cấp kiểm tra phần xuất báo cáo Z."}
+  de: {title: "Bargeld in Basiswährung ≠ Belege", msg: "Bargeld in Basiswährung: Belege {0} ≠ Kassenabschluss {1}.{2}", explain: "Das Bargeld in EUR des Kassenabschlusses muss dem EUR-Bargeld der Belege entsprechen.", action: "Bitten Sie Ihren Kassenhersteller, den Export des Z-Bons zu prüfen."}
 1305:
   sev: W
   area: sums
@@ -553,6 +633,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Non-cash payment in foreign currency", msg: "Receipt {0}: non-cash payment in a foreign currency ({1}).", explain: "Unusual; foreign currencies are normally only accepted as cash.", action: "Check whether the payment type is right."}
   vi: {title: "Thanh toán không tiền mặt bằng ngoại tệ", msg: "Phiếu {0}: thanh toán không tiền mặt bằng ngoại tệ ({1}).", explain: "Bất thường; ngoại tệ thường chỉ nhận bằng tiền mặt.", action: "Kiểm tra lại hình thức thanh toán."}
+  de: {title: "Unbare Zahlung in Fremdwährung", msg: "Beleg {0}: unbare Zahlung in einer Fremdwährung ({1}).", explain: "Ungewöhnlich; Fremdwährungen werden normalerweise nur bar angenommen.", action: "Prüfen Sie, ob die Zahlungsart stimmt."}
 1306:
   sev: W
   area: sums
@@ -560,15 +641,17 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Quantity factor 0", msg: "Receipt {0}, line {1}: FAKTOR is 0; 1 was used.", explain: "The price is divided by FAKTOR, so 0 is impossible.", action: "Ask your POS vendor to write FAKTOR (normally 1.000)."}
   vi: {title: "Hệ số số lượng bằng 0", msg: "Phiếu {0}, dòng {1}: FAKTOR bằng 0; đã dùng 1.", explain: "Giá được chia cho FAKTOR nên không thể bằng 0.", action: "Yêu cầu nhà cung cấp ghi FAKTOR (thường là 1.000)."}
+  de: {title: "Mengenfaktor 0", msg: "Beleg {0}, Position {1}: FAKTOR ist 0; es wurde 1 verwendet.", explain: "Der Preis wird durch FAKTOR geteilt, daher ist 0 unmöglich.", action: "Bitten Sie Ihren Kassenhersteller, FAKTOR zu schreiben (normalerweise 1.000)."}
 
 # ---------------------------------------------------------------- processData
 512:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Signed data missing (SonstigerVorgang)", msg: "Receipt {0}: process type SonstigerVorgang without processData; the signature cannot be checked.", explain: "For 'other processes' the signed data cannot be rebuilt and must be exported.", action: "Ask your POS vendor to export TSE_VORGANGSDATEN."}
   vi: {title: "Thiếu dữ liệu được ký (SonstigerVorgang)", msg: "Phiếu {0}: loại SonstigerVorgang không có processData; không kiểm tra được chữ ký.", explain: "Với 'quy trình khác', dữ liệu được ký không dựng lại được nên phải được xuất ra.", action: "Yêu cầu nhà cung cấp xuất TSE_VORGANGSDATEN."}
+  de: {title: "Signierte Daten fehlen (SonstigerVorgang)", msg: "Beleg {0}: Vorgangstyp SonstigerVorgang ohne processData; die Signatur kann nicht geprüft werden.", explain: "Bei 'sonstigen Vorgängen' lassen sich die signierten Daten nicht rekonstruieren und müssen exportiert werden.", action: "Bitten Sie Ihren Kassenhersteller, TSE_VORGANGSDATEN zu exportieren."}
 513:
   sev: E
   area: signatures
@@ -576,20 +659,23 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Signed data cannot be rebuilt", msg: "Receipt {0}: processData cannot be rebuilt: {1}", explain: "The data needed to rebuild what the TSE signed is incomplete.", action: "Ask your POS vendor to complete the export."}
   vi: {title: "Không dựng lại được dữ liệu được ký", msg: "Phiếu {0}: không dựng lại được processData: {1}", explain: "Dữ liệu cần để dựng lại nội dung TSE đã ký bị thiếu.", action: "Yêu cầu nhà cung cấp bổ sung bản xuất."}
+  de: {title: "Signierte Daten nicht rekonstruierbar", msg: "Beleg {0}: processData kann nicht rekonstruiert werden: {1}", explain: "Die Daten, die nötig sind, um das von der TSE Signierte nachzubilden, sind unvollständig.", action: "Bitten Sie Ihren Kassenhersteller, den Export zu vervollständigen."}
 514:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Signature cannot be checked", msg: "Receipt {0}: processData can neither be rebuilt nor was it exported.", explain: "Without the signed data the signature cannot be verified.", action: "Ask your POS vendor to export TSE_VORGANGSDATEN."}
   vi: {title: "Không kiểm tra được chữ ký", msg: "Phiếu {0}: processData không dựng lại được và cũng không được xuất ra.", explain: "Không có dữ liệu được ký thì không xác minh được chữ ký.", action: "Yêu cầu nhà cung cấp xuất TSE_VORGANGSDATEN."}
+  de: {title: "Signatur nicht prüfbar", msg: "Beleg {0}: processData kann weder rekonstruiert werden noch wurde es exportiert.", explain: "Ohne die signierten Daten kann die Signatur nicht geprüft werden.", action: "Bitten Sie Ihren Kassenhersteller, TSE_VORGANGSDATEN zu exportieren."}
 515:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Signed data ≠ receipt data", msg: "Receipt {0}: exported processData '{1}' ≠ data of the receipt '{2}'.", explain: "What was sent to the TSE does not match the amounts or payments of the receipt in the export.", action: "Ask your POS vendor: the receipt data and the signed data must agree."}
   vi: {title: "Dữ liệu được ký ≠ dữ liệu phiếu", msg: "Phiếu {0}: processData được xuất '{1}' ≠ dữ liệu của phiếu '{2}'.", explain: "Nội dung gửi tới TSE không khớp với số tiền hoặc thanh toán của phiếu trong bản xuất.", action: "Hỏi nhà cung cấp: dữ liệu phiếu và dữ liệu được ký phải khớp nhau."}
+  de: {title: "Signierte Daten ≠ Belegdaten", msg: "Beleg {0}: exportierte processData '{1}' ≠ Daten des Belegs '{2}'.", explain: "Was an die TSE gesendet wurde, stimmt nicht mit den Beträgen oder Zahlungen des Belegs im Export überein.", action: "Fragen Sie Ihren Kassenhersteller: Belegdaten und signierte Daten müssen übereinstimmen."}
 526:
   sev: E
   area: signatures
@@ -597,6 +683,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "VAT ID cannot be assigned", msg: "Receipt {0}: VAT ID {1} (< 1000) does not belong to a DSFinV-K tax rate.", explain: "IDs below 1000 are fixed by DSFinV-K (1 = 19 %, 2 = 7 %, …); this ID has no meaning.", action: "Ask your POS vendor to use the DSFinV-K VAT IDs, not internal IDs."}
   vi: {title: "Không gán được mã thuế", msg: "Phiếu {0}: mã thuế {1} (< 1000) không thuộc thuế suất nào của DSFinV-K.", explain: "Mã dưới 1000 do DSFinV-K quy định (1 = 19 %, 2 = 7 %, …); mã này không có nghĩa.", action: "Yêu cầu nhà cung cấp dùng mã thuế DSFinV-K, không dùng mã nội bộ."}
+  de: {title: "USt-Schlüssel nicht zuzuordnen", msg: "Beleg {0}: USt-Schlüssel {1} (< 1000) gehört zu keinem Steuersatz der DSFinV-K.", explain: "Schlüssel unter 1000 sind durch die DSFinV-K festgelegt (1 = 19 %, 2 = 7 %, …); dieser Schlüssel hat keine Bedeutung.", action: "Bitten Sie Ihren Kassenhersteller, die DSFinV-K-USt-Schlüssel zu verwenden, nicht interne Schlüssel."}
 527:
   sev: E
   area: signatures
@@ -604,20 +691,23 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "VAT rate cannot be assigned", msg: "Receipt {0}: rate {1} % of a custom VAT ID (≥ 1000) matches no German tax rate.", explain: "Custom IDs are allowed, but their rate must be a valid rate.", action: "Check the VAT setup in the POS."}
   vi: {title: "Không gán được thuế suất", msg: "Phiếu {0}: thuế suất {1} % của mã tự đặt (≥ 1000) không khớp thuế suất nào ở Đức.", explain: "Được phép tự đặt mã, nhưng thuế suất phải hợp lệ.", action: "Kiểm tra thiết lập thuế trên máy tính tiền."}
+  de: {title: "Steuersatz nicht zuzuordnen", msg: "Beleg {0}: Satz {1} % eines eigenen USt-Schlüssels (≥ 1000) entspricht keinem deutschen Steuersatz.", explain: "Eigene Schlüssel sind erlaubt, ihr Satz muss aber ein gültiger Steuersatz sein.", action: "Prüfen Sie die USt-Einrichtung in der Kasse."}
 600:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Signed data in wrong format", msg: "Receipt {0}: processData does not have the format DSFinV-K requires.", explain: "No information can be read from it.", action: "Ask your POS vendor to build processData per DSFinV-K Annex I."}
   vi: {title: "Dữ liệu được ký sai định dạng", msg: "Phiếu {0}: processData không đúng định dạng DSFinV-K.", explain: "Không đọc được thông tin nào từ dữ liệu này.", action: "Yêu cầu nhà cung cấp tạo processData theo Phụ lục I DSFinV-K."}
+  de: {title: "Signierte Daten im falschen Format", msg: "Beleg {0}: processData hat nicht das von der DSFinV-K verlangte Format.", explain: "Daraus lassen sich keine Informationen lesen.", action: "Bitten Sie Ihren Kassenhersteller, processData nach DSFinV-K Anhang I aufzubauen."}
 601:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Unknown process type", msg: "Receipt {0}: process type '{1}' is unknown.", explain: "Allowed: Kassenbeleg-V1, Bestellung-V1, SonstigerVorgang.", action: "Ask your POS vendor to use the DSFinV-K process types."}
   vi: {title: "Loại quy trình không xác định", msg: "Phiếu {0}: loại quy trình '{1}' không xác định.", explain: "Chỉ cho phép: Kassenbeleg-V1, Bestellung-V1, SonstigerVorgang.", action: "Yêu cầu nhà cung cấp dùng đúng loại quy trình của DSFinV-K."}
+  de: {title: "Unbekannter Vorgangstyp", msg: "Beleg {0}: Vorgangstyp '{1}' ist unbekannt.", explain: "Erlaubt: Kassenbeleg-V1, Bestellung-V1, SonstigerVorgang.", action: "Bitten Sie Ihren Kassenhersteller, die Vorgangstypen der DSFinV-K zu verwenden."}
 1600: &pd_format
   sev: W
   area: signatures
@@ -625,62 +715,77 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "processData: wrong structure", msg: "Receipt {0}: Kassenbeleg processData must have 3 parts separated by '^'.", explain: "Format: type^5 tax amounts^payments (DSFinV-K Annex I).", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: sai cấu trúc", msg: "Phiếu {0}: processData của Kassenbeleg phải có 3 phần ngăn cách bằng '^'.", explain: "Định dạng: loại^5 khoản thuế^thanh toán (Phụ lục I DSFinV-K).", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: falscher Aufbau", msg: "Beleg {0}: processData eines Kassenbelegs muss 3 durch '^' getrennte Teile haben.", explain: "Format: Typ^5 Steuerbeträge^Zahlungen (DSFinV-K Anhang I).", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1601:
   <<: *pd_format
   en: {title: "processData: invalid type", msg: "Receipt {0}: invalid transaction type '{1}' in processData.", explain: "Allowed: Beleg, AVTransfer, AVBestellung, AVTraining, AVBelegabbruch, AVSachbezug, AVSonstige, AVRechnung.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: loại không hợp lệ", msg: "Phiếu {0}: loại giao dịch '{1}' trong processData không hợp lệ.", explain: "Cho phép: Beleg, AVTransfer, AVBestellung, AVTraining, AVBelegabbruch, AVSachbezug, AVSonstige, AVRechnung.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: ungültiger Typ", msg: "Beleg {0}: ungültiger Vorgangstyp '{1}' in processData.", explain: "Erlaubt: Beleg, AVTransfer, AVBestellung, AVTraining, AVBelegabbruch, AVSachbezug, AVSonstige, AVRechnung.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1602:
   <<: *pd_format
   en: {title: "processData: invalid tax part", msg: "Receipt {0}: tax part '{1}' must be 5 amounts with 2 decimals and '.', separated by '_'.", explain: "Order: 19 %, 7 %, average rates, 0 %; unused rates as 0.00.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: phần thuế không hợp lệ", msg: "Phiếu {0}: phần thuế '{1}' phải gồm 5 số tiền có 2 chữ số thập phân và dấu '.', ngăn bằng '_'.", explain: "Thứ tự: 19 %, 7 %, các thuế suất bình quân, 0 %; thuế suất không dùng ghi 0.00.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: ungültiger Steuerteil", msg: "Beleg {0}: Steuerteil '{1}' muss aus 5 Beträgen mit 2 Nachkommastellen und '.' bestehen, getrennt durch '_'.", explain: "Reihenfolge: 19 %, 7 %, Durchschnittssätze, 0 %; nicht verwendete Sätze als 0.00.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1603:
   <<: *pd_format
   en: {title: "processData: invalid payment part", msg: "Receipt {0}: payment part '{1}' is malformed.", explain: "Payments: amount:Bar|Unbar[:currency], separated by '_'.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: phần thanh toán không hợp lệ", msg: "Phiếu {0}: phần thanh toán '{1}' sai định dạng.", explain: "Thanh toán: số tiền:Bar|Unbar[:mã tiền], ngăn bằng '_'.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: ungültiger Zahlungsteil", msg: "Beleg {0}: Zahlungsteil '{1}' ist fehlerhaft.", explain: "Zahlungen: Betrag:Bar|Unbar[:Währung], getrennt durch '_'.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1604:
   <<: *pd_format
   en: {title: "processData: invalid payment amount", msg: "Receipt {0}: payment entry '{1}' has an invalid amount.", explain: "Amounts have exactly 2 decimals and '.' as decimal separator.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: số tiền thanh toán không hợp lệ", msg: "Phiếu {0}: mục thanh toán '{1}' có số tiền không hợp lệ.", explain: "Số tiền có đúng 2 chữ số thập phân và dùng dấu '.'.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: ungültiger Zahlungsbetrag", msg: "Beleg {0}: Zahlungseintrag '{1}' hat einen ungültigen Betrag.", explain: "Beträge haben genau 2 Nachkommastellen und '.' als Dezimaltrennzeichen.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1605:
   <<: *pd_format
   en: {title: "processData: invalid payment type", msg: "Receipt {0}: payment entry '{1}' must be Bar or Unbar.", explain: "processData only distinguishes Bar (cash) and Unbar (non-cash).", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: loại thanh toán không hợp lệ", msg: "Phiếu {0}: mục thanh toán '{1}' phải là Bar hoặc Unbar.", explain: "processData chỉ phân biệt Bar (tiền mặt) và Unbar (không tiền mặt).", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: ungültige Zahlungsart", msg: "Beleg {0}: Zahlungseintrag '{1}' muss Bar oder Unbar sein.", explain: "processData unterscheidet nur Bar und Unbar.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1606:
   <<: *pd_format
   en: {title: "processData: payment entry has wrong parts", msg: "Receipt {0}: payment entry '{1}' must have 2 or 3 parts.", explain: "amount:type, or amount:type:currency for foreign currencies.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "processData: mục thanh toán sai số phần", msg: "Phiếu {0}: mục thanh toán '{1}' phải có 2 hoặc 3 phần.", explain: "số tiền:loại, hoặc số tiền:loại:mã tiền với ngoại tệ.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "processData: Zahlungseintrag mit falschen Teilen", msg: "Beleg {0}: Zahlungseintrag '{1}' muss 2 oder 3 Teile haben.", explain: "Betrag:Art, oder Betrag:Art:Währung bei Fremdwährungen.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1607:
   <<: *pd_format
   en: {title: "processData: invalid currency code", msg: "Receipt {0}: currency code '{1}' is not ISO 4217.", explain: "Use 3 capital letters, e.g. CHF, USD, VND.", action: "Ask your POS vendor to use ISO 4217 codes."}
   vi: {title: "processData: mã tiền tệ không hợp lệ", msg: "Phiếu {0}: mã tiền tệ '{1}' không theo ISO 4217.", explain: "Dùng 3 chữ cái in hoa, ví dụ CHF, USD, VND.", action: "Yêu cầu nhà cung cấp dùng mã ISO 4217."}
+  de: {title: "processData: ungültiger Währungscode", msg: "Beleg {0}: Währungscode '{1}' entspricht nicht ISO 4217.", explain: "Verwenden Sie 3 Großbuchstaben, z. B. CHF, USD, VND.", action: "Bitten Sie Ihren Kassenhersteller, Codes nach ISO 4217 zu verwenden."}
 1610:
   <<: *pd_format
   en: {title: "Order data empty", msg: "Receipt {0}: Bestellung processData is empty.", explain: "An order (Bestellung-V1) must list its items.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Dữ liệu gọi món trống", msg: "Phiếu {0}: processData của Bestellung bị trống.", explain: "Một lần gọi món (Bestellung-V1) phải liệt kê các món.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestelldaten leer", msg: "Beleg {0}: processData der Bestellung ist leer.", explain: "Eine Bestellung (Bestellung-V1) muss ihre Artikel auflisten.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1611:
   <<: *pd_format
   en: {title: "Order line has wrong parts", msg: "Receipt {0}: order line '{1}' must have 3 fields separated by ';'.", explain: "quantity;\"name\";price — lines separated by CR. A wrong line separator often causes this.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Dòng gọi món sai số phần", msg: "Phiếu {0}: dòng gọi món '{1}' phải có 3 trường ngăn bằng ';'.", explain: "số lượng;\"tên\";giá — các dòng ngăn bằng CR. Thường do sai ký tự xuống dòng.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellzeile mit falschen Teilen", msg: "Beleg {0}: Bestellzeile '{1}' muss 3 durch ';' getrennte Felder haben.", explain: "Menge;\"Bezeichnung\";Preis — Zeilen getrennt durch CR. Häufige Ursache ist ein falsches Zeilentrennzeichen.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1612:
   <<: *pd_format
   en: {title: "Order: invalid quantity", msg: "Receipt {0}: quantity '{1}' is invalid.", explain: "Quantity with the minimal number of decimals and '.', e.g. 2 or 0.5.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Gọi món: số lượng không hợp lệ", msg: "Phiếu {0}: số lượng '{1}' không hợp lệ.", explain: "Số lượng ghi tối giản phần thập phân, dùng dấu '.', ví dụ 2 hoặc 0.5.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellung: ungültige Menge", msg: "Beleg {0}: Menge '{1}' ist ungültig.", explain: "Menge mit der kleinstmöglichen Zahl an Nachkommastellen und '.', z. B. 2 oder 0.5.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1613:
   <<: *pd_format
   en: {title: "Order: name not quoted", msg: "Receipt {0}: item name {1} must be in double quotes.", explain: "Item names are always written in double quotes.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Gọi món: tên món không có ngoặc kép", msg: "Phiếu {0}: tên món {1} phải nằm trong ngoặc kép.", explain: "Tên món luôn được đặt trong ngoặc kép.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellung: Bezeichnung nicht in Anführungszeichen", msg: "Beleg {0}: Artikelbezeichnung {1} muss in doppelten Anführungszeichen stehen.", explain: "Artikelbezeichnungen stehen immer in doppelten Anführungszeichen.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1614:
   <<: *pd_format
   en: {title: "Order: unbalanced quotes", msg: "Receipt {0}: order line '{1}' has an odd number of quotes.", explain: "Quotes inside names must be doubled.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Gọi món: ngoặc kép không cân", msg: "Phiếu {0}: dòng gọi món '{1}' có số ngoặc kép lẻ.", explain: "Ngoặc kép trong tên món phải được nhân đôi.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellung: Anführungszeichen nicht paarig", msg: "Beleg {0}: Bestellzeile '{1}' hat eine ungerade Zahl von Anführungszeichen.", explain: "Anführungszeichen innerhalb von Bezeichnungen müssen verdoppelt werden.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1615:
   <<: *pd_format
   en: {title: "Order: quote in name not doubled", msg: "Receipt {0}: name {1} contains a single quote character.", explain: "Write \"\" for a quote inside a name.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Gọi món: ngoặc kép trong tên chưa nhân đôi", msg: "Phiếu {0}: tên {1} chứa ngoặc kép đơn lẻ.", explain: "Ghi \"\" cho ngoặc kép bên trong tên.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellung: Anführungszeichen in der Bezeichnung nicht verdoppelt", msg: "Beleg {0}: Bezeichnung {1} enthält ein einzelnes Anführungszeichen.", explain: "Schreiben Sie \"\" für ein Anführungszeichen innerhalb einer Bezeichnung.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 1616:
   <<: *pd_format
   en: {title: "Order: invalid price", msg: "Receipt {0}: price '{1}' must have 2 decimals and '.'.", explain: "Gross unit price, e.g. 3.99.", action: "Ask your POS vendor to follow DSFinV-K Annex I."}
   vi: {title: "Gọi món: giá không hợp lệ", msg: "Phiếu {0}: giá '{1}' phải có 2 chữ số thập phân và dấu '.'.", explain: "Đơn giá có thuế, ví dụ 3.99.", action: "Yêu cầu nhà cung cấp làm đúng Phụ lục I DSFinV-K."}
+  de: {title: "Bestellung: ungültiger Preis", msg: "Beleg {0}: Preis '{1}' muss 2 Nachkommastellen und '.' haben.", explain: "Brutto-Stückpreis, z. B. 3.99.", action: "Bitten Sie Ihren Kassenhersteller, DSFinV-K Anhang I einzuhalten."}
 9905:
   sev: I
   area: signatures
@@ -688,6 +793,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Signed data formatted differently", msg: "Receipt {0}: exported processData '{1}' has the same content as the receipt but another format/order ('{2}').", explain: "Content matches; only the order of payments or formatting differs from DSFinV-K Annex I.", action: "Optional: ask your POS vendor to use the Annex I order."}
   vi: {title: "Dữ liệu được ký định dạng khác", msg: "Phiếu {0}: processData được xuất '{1}' có cùng nội dung với phiếu nhưng khác định dạng/thứ tự ('{2}').", explain: "Nội dung khớp; chỉ thứ tự thanh toán hoặc định dạng khác Phụ lục I DSFinV-K.", action: "Không bắt buộc: có thể yêu cầu nhà cung cấp dùng đúng thứ tự Phụ lục I."}
+  de: {title: "Signierte Daten anders formatiert", msg: "Beleg {0}: exportierte processData '{1}' haben denselben Inhalt wie der Beleg, aber ein anderes Format bzw. eine andere Reihenfolge ('{2}').", explain: "Der Inhalt stimmt; nur die Reihenfolge der Zahlungen oder die Formatierung weicht von DSFinV-K Anhang I ab.", action: "Optional: Bitten Sie Ihren Kassenhersteller, die Reihenfolge nach Anhang I zu verwenden."}
 
 # ---------------------------------------------------------------- signatures
 102:
@@ -697,6 +803,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "TSE serial number does not match its key", msg: "TSE_SERIAL is not the hash of the TSE's public key; the computed serial number was used.", explain: "The serial number of a TSE is derived from its key; a different value points to a wrong TSE row.", action: "Ask your POS vendor to export the serial number the TSE reports."}
   vi: {title: "Số sê-ri TSE không khớp khóa", msg: "TSE_SERIAL không phải giá trị băm của khóa công khai TSE; đã dùng số sê-ri tính được.", explain: "Số sê-ri của TSE được tính từ khóa; giá trị khác cho thấy dòng TSE bị sai.", action: "Yêu cầu nhà cung cấp xuất đúng số sê-ri do TSE báo."}
+  de: {title: "TSE-Seriennummer passt nicht zum Schlüssel", msg: "TSE_SERIAL ist nicht der Hash des öffentlichen Schlüssels der TSE; die berechnete Seriennummer wurde verwendet.", explain: "Die Seriennummer einer TSE wird aus ihrem Schlüssel abgeleitet; ein anderer Wert deutet auf eine falsche TSE-Zeile hin.", action: "Bitten Sie Ihren Kassenhersteller, die Seriennummer zu exportieren, die die TSE meldet."}
 510:
   sev: E
   area: signatures
@@ -705,48 +812,55 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: "-"
   en: {title: "Unexpected error while verifying", msg: "Receipt {0}: unexpected error while verifying the signature.", explain: "A problem of the checking tool.", action: "Send the run log and result.json to the tool's support."}
   vi: {title: "Lỗi không mong muốn khi xác minh", msg: "Phiếu {0}: lỗi không mong muốn khi xác minh chữ ký.", explain: "Lỗi của công cụ kiểm tra.", action: "Gửi file log và result.json cho bộ phận hỗ trợ của công cụ."}
+  de: {title: "Unerwarteter Fehler bei der Prüfung", msg: "Beleg {0}: unerwarteter Fehler bei der Prüfung der Signatur.", explain: "Ein Problem des Prüfprogramms.", action: "Senden Sie das Protokoll und result.json an den Support des Programms."}
 511:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Terminal unknown", msg: "Receipt {0}: terminal '{1}' is not in slaves.csv (or has no serial number); the signature cannot be checked.", explain: "Receipts from a terminal are signed with the terminal's serial number (ClientId).", action: "Ask your POS vendor to export every terminal with its serial number."}
   vi: {title: "Không rõ máy phụ", msg: "Phiếu {0}: máy phụ '{1}' không có trong slaves.csv (hoặc không có số sê-ri); không kiểm tra được chữ ký.", explain: "Phiếu từ máy phụ được ký bằng số sê-ri của máy phụ (ClientId).", action: "Yêu cầu nhà cung cấp xuất mọi máy phụ kèm số sê-ri."}
+  de: {title: "Terminal unbekannt", msg: "Beleg {0}: Terminal '{1}' steht nicht in slaves.csv (oder hat keine Seriennummer); die Signatur kann nicht geprüft werden.", explain: "Belege eines Terminals werden mit der Seriennummer des Terminals (ClientId) signiert.", action: "Bitten Sie Ihren Kassenhersteller, jedes Terminal mit seiner Seriennummer zu exportieren."}
 516:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "TSE key or algorithm unusable", msg: "TSE key, algorithm or time format cannot be used (first receipt {0}); {1} receipt(s) could not be checked.", explain: "Usually the public key or certificate was not exported correctly.", action: "Ask your POS vendor to export TSE_PUBLIC_KEY, TSE_SIG_ALGO and TSE_ZEITFORMAT exactly as the TSE reports them."}
   vi: {title: "Không dùng được khóa hoặc thuật toán TSE", msg: "Khóa, thuật toán hoặc định dạng thời gian TSE không dùng được (phiếu đầu tiên {0}); {1} phiếu không kiểm tra được.", explain: "Thường do khóa công khai hoặc chứng thư không được xuất đúng.", action: "Yêu cầu nhà cung cấp xuất TSE_PUBLIC_KEY, TSE_SIG_ALGO và TSE_ZEITFORMAT đúng như TSE báo."}
+  de: {title: "TSE-Schlüssel oder -Algorithmus unbrauchbar", msg: "TSE-Schlüssel, Algorithmus oder Zeitformat sind nicht verwendbar (erster Beleg {0}); {1} Beleg(e) konnten nicht geprüft werden.", explain: "Meist wurde der öffentliche Schlüssel oder das Zertifikat nicht korrekt exportiert.", action: "Bitten Sie Ihren Kassenhersteller, TSE_PUBLIC_KEY, TSE_SIG_ALGO und TSE_ZEITFORMAT genau so zu exportieren, wie die TSE sie meldet."}
 517:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "TSE signature invalid", msg: "Receipt {0}: the TSE signature is not valid although the format is correct.", explain: "The data the TSE signed does not match the data in the export.", action: "Ask your POS vendor to check the export. With the TSE TAR export the exact difference can be found."}
   vi: {title: "Chữ ký TSE không hợp lệ", msg: "Phiếu {0}: chữ ký TSE không hợp lệ, mặc dù định dạng đúng.", explain: "Dữ liệu mà TSE đã ký không khớp với dữ liệu trong bản xuất.", action: "Liên hệ nhà cung cấp máy tính tiền để kiểm tra bản xuất. Với file xuất TAR của TSE có thể tìm ra chính xác điểm khác."}
+  de: {title: "TSE-Signatur ungültig", msg: "Beleg {0}: Die TSE-Signatur ist ungültig, obwohl das Format korrekt ist.", explain: "Die von der TSE signierten Daten stimmen nicht mit den Daten im Export überein.", action: "Bitten Sie Ihren Kassenhersteller, den Export zu prüfen. Mit dem TAR-Export der TSE lässt sich die genaue Abweichung finden."}
 524:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Unknown TSE referenced", msg: "Receipt {0}: TSE_ID {1} does not exist in tse.csv.", explain: "TSE_ID must point to a TSE row of the same closing (it is not the closing number).", action: "Ask your POS vendor to export the TSE master data and use its TSE_ID."}
   vi: {title: "Tham chiếu tới TSE không tồn tại", msg: "Phiếu {0}: TSE_ID {1} không có trong tse.csv.", explain: "TSE_ID phải trỏ tới một dòng TSE của cùng khóa sổ (không phải số khóa sổ).", action: "Yêu cầu nhà cung cấp xuất dữ liệu TSE và dùng đúng TSE_ID."}
+  de: {title: "Unbekannte TSE referenziert", msg: "Beleg {0}: TSE_ID {1} existiert nicht in tse.csv.", explain: "TSE_ID muss auf eine TSE-Zeile desselben Kassenabschlusses verweisen (sie ist nicht die Abschlussnummer).", action: "Bitten Sie Ihren Kassenhersteller, die TSE-Stammdaten zu exportieren und deren TSE_ID zu verwenden."}
 525:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Register serial number missing", msg: "Receipt {0}: KASSE_SERIENNR is empty; the signature cannot be checked.", explain: "The register serial number is the ClientId the TSE signed with.", action: "Enter the register serial number in the POS setup."}
   vi: {title: "Thiếu số sê-ri máy tính tiền", msg: "Phiếu {0}: KASSE_SERIENNR trống; không kiểm tra được chữ ký.", explain: "Số sê-ri máy là ClientId mà TSE đã dùng khi ký.", action: "Nhập số sê-ri máy trong thiết lập máy tính tiền."}
+  de: {title: "Seriennummer der Kasse fehlt", msg: "Beleg {0}: KASSE_SERIENNR ist leer; die Signatur kann nicht geprüft werden.", explain: "Die Seriennummer der Kasse ist die ClientId, mit der die TSE signiert hat.", action: "Tragen Sie die Seriennummer der Kasse in der Kasseneinrichtung ein."}
 528:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "No TSE data for receipt", msg: "Receipt {0} has no TSE data.", explain: "Every process must be secured by the TSE; if the TSE failed, the failure must be recorded (TSE_TA_FEHLER).", action: "Check the TSE in the POS; ask your POS vendor why this receipt was not signed."}
   vi: {title: "Phiếu không có dữ liệu TSE", msg: "Phiếu {0} không có dữ liệu TSE.", explain: "Mọi giao dịch phải được TSE bảo vệ; nếu TSE gặp sự cố, phải ghi lại sự cố (TSE_TA_FEHLER).", action: "Kiểm tra TSE trên máy tính tiền; hỏi nhà cung cấp vì sao phiếu này không được ký."}
+  de: {title: "Keine TSE-Daten zum Beleg", msg: "Beleg {0} hat keine TSE-Daten.", explain: "Jeder Vorgang muss durch die TSE abgesichert sein; ist die TSE ausgefallen, muss der Ausfall erfasst werden (TSE_TA_FEHLER).", action: "Prüfen Sie die TSE in der Kasse; fragen Sie Ihren Kassenhersteller, warum dieser Beleg nicht signiert wurde."}
 1307:
   sev: W
   area: signatures
@@ -754,6 +868,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "TSE failure recorded", msg: "Receipt {0}: TSE error reported: '{1}'.", explain: "TSE outages are allowed if documented; longer outages must be reported to the tax office.", action: "Keep the outage documentation; check whether the TSE needs replacing."}
   vi: {title: "Có ghi nhận sự cố TSE", msg: "Phiếu {0}: TSE báo lỗi: '{1}'.", explain: "TSE gián đoạn được chấp nhận nếu có ghi chép; gián đoạn lâu phải báo cho cơ quan thuế.", action: "Lưu hồ sơ ghi nhận sự cố; kiểm tra xem có cần thay TSE không."}
+  de: {title: "TSE-Ausfall erfasst", msg: "Beleg {0}: TSE-Fehler gemeldet: '{1}'.", explain: "TSE-Ausfälle sind zulässig, wenn sie dokumentiert sind; längere Ausfälle müssen dem Finanzamt gemeldet werden.", action: "Bewahren Sie die Ausfalldokumentation auf; prüfen Sie, ob die TSE ersetzt werden muss."}
 9901:
   sev: I
   area: signatures
@@ -761,13 +876,15 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Cause of invalid signatures found", msg: "TSE {0}: {2} of {3} invalid signatures are explained by one cause: {1}", explain: "The TSE data is authentic; the export has a systematic defect. This is much less serious than unexplained invalid signatures.", action: "Give this finding to your POS vendor so they can fix the export."}
   vi: {title: "Đã tìm ra nguyên nhân chữ ký không hợp lệ", msg: "TSE {0}: {2} trên {3} chữ ký không hợp lệ được giải thích bởi một nguyên nhân: {1}", explain: "Dữ liệu TSE là thật; bản xuất có lỗi mang tính hệ thống. Điều này ít nghiêm trọng hơn nhiều so với chữ ký sai không rõ nguyên nhân.", action: "Chuyển kết quả này cho nhà cung cấp máy tính tiền để sửa bản xuất."}
+  de: {title: "Ursache ungültiger Signaturen gefunden", msg: "TSE {0}: {2} von {3} ungültigen Signaturen lassen sich durch eine Ursache erklären: {1}", explain: "Die TSE-Daten sind echt; der Export hat einen systematischen Fehler. Das ist deutlich weniger schwerwiegend als ungeklärte ungültige Signaturen.", action: "Geben Sie diesen Befund an Ihren Kassenhersteller weiter, damit er den Export korrigiert."}
 9009:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "TSE public key in the export is not a key", msg: "TSE {0}: TSE_PUBLIC_KEY does not contain a public key (it begins with '{1}…'). The signatures were checked with the key from the TSE certificate, whose hash equals TSE_SERIAL.", explain: "Without a usable TSE_PUBLIC_KEY the tax office's software cannot verify any signature of this TSE. The key in the certificate belongs to the same TSE, so the signatures could still be checked here.", action: "Ask your POS vendor to export TSE_PUBLIC_KEY as the TSE reports it (Base64 of the public key), then export again."}
   vi: {title: "Khóa công khai TSE trong bản xuất không phải là khóa", msg: "TSE {0}: TSE_PUBLIC_KEY không chứa khóa công khai (bắt đầu bằng '{1}…'). Chữ ký đã được kiểm tra bằng khóa trong chứng thư TSE, có giá trị băm trùng với TSE_SERIAL.", explain: "Không có TSE_PUBLIC_KEY dùng được thì phần mềm của cơ quan thuế không xác minh được chữ ký nào của TSE này. Khóa trong chứng thư thuộc cùng TSE nên công cụ vẫn kiểm tra được chữ ký.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất TSE_PUBLIC_KEY đúng như TSE báo (Base64 của khóa công khai), rồi xuất lại dữ liệu."}
+  de: {title: "Öffentlicher TSE-Schlüssel im Export ist kein Schlüssel", msg: "TSE {0}: TSE_PUBLIC_KEY enthält keinen öffentlichen Schlüssel (beginnt mit '{1}…'). Die Signaturen wurden mit dem Schlüssel aus dem TSE-Zertifikat geprüft, dessen Hash TSE_SERIAL entspricht.", explain: "Ohne brauchbaren TSE_PUBLIC_KEY kann die Software der Finanzverwaltung keine Signatur dieser TSE prüfen. Der Schlüssel im Zertifikat gehört zur selben TSE, daher konnten die Signaturen hier trotzdem geprüft werden.", action: "Bitten Sie Ihren Kassenhersteller, TSE_PUBLIC_KEY so zu exportieren, wie die TSE ihn meldet (Base64 des öffentlichen Schlüssels), und neu zu exportieren."}
 9010:
   sev: E
   area: completeness
@@ -775,6 +892,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "No line items in the export", msg: "lines.csv has no data rows although the export has {0} receipt(s); {1} rows in lines_vat.csv / itemamounts.csv / subitems.csv refer to lines that are missing.", explain: "Every item sold must be recorded individually (article text, quantity, price). Without lines.csv the auditor cannot see what was sold, and the line-level sums cannot be checked.", action: "Ask your POS vendor to export lines.csv (Bonpos) and export again."}
   vi: {title: "Bản xuất không có dòng hàng", msg: "lines.csv không có dòng dữ liệu nào, trong khi bản xuất có {0} phiếu; {1} dòng trong lines_vat.csv / itemamounts.csv / subitems.csv trỏ tới dòng hàng không tồn tại.", explain: "Mỗi món bán ra phải được ghi nhận riêng (tên món, số lượng, giá). Thiếu lines.csv thì cơ quan thuế không thấy được đã bán gì, và không kiểm tra được tổng theo dòng hàng.", action: "Yêu cầu nhà cung cấp máy tính tiền xuất lines.csv (Bonpos) rồi xuất lại dữ liệu."}
+  de: {title: "Keine Positionen im Export", msg: "lines.csv hat keine Datenzeilen, obwohl der Export {0} Beleg(e) enthält; {1} Zeilen in lines_vat.csv / itemamounts.csv / subitems.csv verweisen auf fehlende Positionen.", explain: "Jeder verkaufte Artikel muss einzeln aufgezeichnet werden (Artikeltext, Menge, Preis). Ohne lines.csv sieht der Prüfer nicht, was verkauft wurde, und die Summen auf Positionsebene können nicht geprüft werden.", action: "Bitten Sie Ihren Kassenhersteller, lines.csv (Bonpos) zu exportieren, und exportieren Sie neu."}
 9510:
   sev: W
   area: structure
@@ -782,6 +900,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Lines end with a column delimiter", msg: "{0}: every line ends with the column delimiter, which adds an empty column not declared in index.xml. The empty column was ignored.", explain: "Most tools ignore it, but strictly the file has one column more than index.xml declares.", action: "Optional: ask your POS vendor to drop the delimiter at the end of each line."}
   vi: {title: "Dòng kết thúc bằng dấu phân cột", msg: "{0}: mỗi dòng kết thúc bằng dấu phân cột, tạo thêm một cột trống không khai báo trong index.xml. Cột trống này đã được bỏ qua.", explain: "Phần lớn công cụ bỏ qua cột này, nhưng nói chính xác thì file có nhiều hơn một cột so với index.xml.", action: "Không bắt buộc: có thể yêu cầu nhà cung cấp bỏ dấu phân cột ở cuối mỗi dòng."}
+  de: {title: "Zeilen enden mit einem Spaltentrennzeichen", msg: "{0}: Jede Zeile endet mit dem Spaltentrennzeichen; dadurch entsteht eine leere Spalte, die nicht in index.xml angegeben ist. Die leere Spalte wurde ignoriert.", explain: "Die meisten Programme ignorieren sie, streng genommen hat die Datei aber eine Spalte mehr, als index.xml angibt.", action: "Optional: Bitten Sie Ihren Kassenhersteller, das Trennzeichen am Zeilenende wegzulassen."}
 9511:
   sev: W
   area: structure
@@ -789,6 +908,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Archive in the input not opened", msg: "{0} was not checked: {1}.", explain: "The input contains this archive, but it could not be opened, so any export inside it is missing from this check.", action: "Extract the archive yourself and check its content separately, or ask for a new copy."}
   vi: {title: "Không mở được tệp nén trong dữ liệu", msg: "{0} chưa được kiểm tra: {1}.", explain: "Dữ liệu tải lên có tệp nén này nhưng không mở được, nên bản xuất bên trong (nếu có) không có trong lần kiểm tra này.", action: "Tự giải nén tệp này rồi kiểm tra riêng phần bên trong, hoặc xin một bản sao mới."}
+  de: {title: "Archiv in der Eingabe nicht geöffnet", msg: "{0} wurde nicht geprüft: {1}.", explain: "Die Eingabe enthält dieses Archiv, es konnte aber nicht geöffnet werden; ein darin enthaltener Export fehlt daher in dieser Prüfung.", action: "Entpacken Sie das Archiv selbst und prüfen Sie den Inhalt separat, oder fordern Sie eine neue Kopie an."}
 9908:
   sev: I
   area: structure
@@ -796,6 +916,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: L
   en: {title: "Exports found inside archives", msg: "{0} DSFinV-K export(s) were found inside archives in the input and checked separately: {1}.", explain: "The input (for example a Google Drive download) holds the export zips; each export gets its own result.", action: "No action needed. Each export has its own report."}
   vi: {title: "Tìm thấy bản xuất nằm trong tệp nén", msg: "Tìm thấy {0} bản xuất DSFinV-K nằm trong tệp nén bên trong dữ liệu, mỗi bản được kiểm tra riêng: {1}.", explain: "Dữ liệu tải lên (ví dụ tệp tải từ Google Drive) chứa các tệp zip của bản xuất; mỗi bản xuất có kết quả riêng.", action: "Không cần làm gì. Mỗi bản xuất có báo cáo riêng."}
+  de: {title: "Exporte in Archiven gefunden", msg: "{0} DSFinV-K-Export(e) wurden in Archiven der Eingabe gefunden und separat geprüft: {1}.", explain: "Die Eingabe (z. B. ein Google-Drive-Download) enthält die Export-ZIPs; jeder Export erhält sein eigenes Ergebnis.", action: "Kein Handlungsbedarf. Jeder Export hat seinen eigenen Bericht."}
 9906:
   sev: I
   area: signatures
@@ -804,6 +925,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: "-"
   en: {title: "Signature algorithm not supported yet", msg: "Algorithm {0} is not supported by this version; {1} receipt(s) not checked.", explain: "EC-Schnorr signatures (ecsdsa-plain) will be added in a later version.", action: "No action for you; signatures of this TSE were not checked."}
   vi: {title: "Chưa hỗ trợ thuật toán chữ ký này", msg: "Phiên bản này chưa hỗ trợ thuật toán {0}; {1} phiếu chưa được kiểm tra.", explain: "Chữ ký EC-Schnorr (ecsdsa-plain) sẽ được bổ sung ở phiên bản sau.", action: "Bạn không cần làm gì; chữ ký của TSE này chưa được kiểm tra."}
+  de: {title: "Signaturalgorithmus noch nicht unterstützt", msg: "Algorithmus {0} wird von dieser Version nicht unterstützt; {1} Beleg(e) nicht geprüft.", explain: "EC-Schnorr-Signaturen (ecsdsa-plain) kommen in einer späteren Version hinzu.", action: "Für Sie kein Handlungsbedarf; die Signaturen dieser TSE wurden nicht geprüft."}
 
 # ---------------------------------------------------------------- certificates
 207:
@@ -813,6 +935,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Certificate unreadable", msg: "The TSE certificate cannot be read (begins with: {0}…).", explain: "TSE_ZERTIFIKAT_I, II, … together must contain the TSE's certificate (chain) in Base64.", action: "Ask your POS vendor to export the certificate as the TSE provides it."}
   vi: {title: "Không đọc được chứng thư", msg: "Không đọc được chứng thư TSE (bắt đầu bằng: {0}…).", explain: "TSE_ZERTIFIKAT_I, II, … ghép lại phải là chứng thư (chuỗi chứng thư) của TSE ở dạng Base64.", action: "Yêu cầu nhà cung cấp xuất chứng thư đúng như TSE cung cấp."}
+  de: {title: "Zertifikat nicht lesbar", msg: "Das TSE-Zertifikat kann nicht gelesen werden (beginnt mit: {0}…).", explain: "TSE_ZERTIFIKAT_I, II, … müssen zusammen das Zertifikat (die Zertifikatskette) der TSE in Base64 enthalten.", action: "Bitten Sie Ihren Kassenhersteller, das Zertifikat so zu exportieren, wie die TSE es liefert."}
 208:
   sev: E
   area: certificates
@@ -820,13 +943,15 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Certificate chain invalid", msg: "A certificate in the exported chain is not signed by its issuer.", explain: "The chain from the TSE certificate to the root does not verify.", action: "Ask your POS vendor / TSE vendor for the correct certificate chain."}
   vi: {title: "Chuỗi chứng thư không hợp lệ", msg: "Một chứng thư trong chuỗi được xuất không được bên cấp ký đúng.", explain: "Chuỗi từ chứng thư TSE tới chứng thư gốc không xác minh được.", action: "Yêu cầu nhà cung cấp máy / nhà sản xuất TSE cung cấp đúng chuỗi chứng thư."}
+  de: {title: "Zertifikatskette ungültig", msg: "Ein Zertifikat in der exportierten Kette ist nicht von seinem Aussteller signiert.", explain: "Die Kette vom TSE-Zertifikat bis zur Wurzel lässt sich nicht verifizieren.", action: "Fragen Sie Ihren Kassenhersteller bzw. TSE-Hersteller nach der korrekten Zertifikatskette."}
 9007:
   sev: E
   area: certificates
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Public key not in certificate", msg: "TSE {0}: TSE_PUBLIC_KEY is not the key of the exported certificate.", explain: "Key and certificate belong to different TSEs — the export mixes TSE data.", action: "Ask your POS vendor to export key and certificate of the same TSE."}
   vi: {title: "Khóa công khai không thuộc chứng thư", msg: "TSE {0}: TSE_PUBLIC_KEY không phải khóa của chứng thư được xuất.", explain: "Khóa và chứng thư thuộc hai TSE khác nhau — bản xuất bị lẫn dữ liệu TSE.", action: "Yêu cầu nhà cung cấp xuất khóa và chứng thư của cùng một TSE."}
+  de: {title: "Öffentlicher Schlüssel nicht im Zertifikat", msg: "TSE {0}: TSE_PUBLIC_KEY ist nicht der Schlüssel des exportierten Zertifikats.", explain: "Schlüssel und Zertifikat gehören zu verschiedenen TSEs — der Export vermischt TSE-Daten.", action: "Bitten Sie Ihren Kassenhersteller, Schlüssel und Zertifikat derselben TSE zu exportieren."}
 9506:
   sev: W
   area: certificates
@@ -834,6 +959,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Certificate not valid at signing time", msg: "TSE {0}: certificate valid {1} – {2}, but receipts were signed {3} – {4}.", explain: "Signatures made outside the certificate's validity are not trustworthy.", action: "Check the TSE's validity; replace an expired TSE."}
   vi: {title: "Chứng thư hết hạn khi ký", msg: "TSE {0}: chứng thư có hiệu lực {1} – {2}, nhưng phiếu được ký {3} – {4}.", explain: "Chữ ký tạo ngoài thời hạn hiệu lực của chứng thư không đáng tin cậy.", action: "Kiểm tra thời hạn của TSE; thay TSE đã hết hạn."}
+  de: {title: "Zertifikat zum Signaturzeitpunkt nicht gültig", msg: "TSE {0}: Zertifikat gültig {1} – {2}, die Belege wurden aber {3} – {4} signiert.", explain: "Signaturen außerhalb der Gültigkeit des Zertifikats sind nicht vertrauenswürdig.", action: "Prüfen Sie die Gültigkeit der TSE; ersetzen Sie eine abgelaufene TSE."}
 9907:
   sev: I
   area: certificates
@@ -842,6 +968,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: "-"
   en: {title: "Online certificate checks not run", msg: "Revocation lists and TSE vendor registers were not queried in this version.", explain: "Certificates were checked offline only (format, key, chain inside the export, validity).", action: "No action for you."}
   vi: {title: "Chưa kiểm tra chứng thư trực tuyến", msg: "Phiên bản này chưa tra cứu danh sách thu hồi và hệ thống của nhà sản xuất TSE.", explain: "Chứng thư chỉ được kiểm tra ngoại tuyến (định dạng, khóa, chuỗi trong bản xuất, thời hạn).", action: "Bạn không cần làm gì."}
+  de: {title: "Online-Prüfung der Zertifikate nicht durchgeführt", msg: "Sperrlisten und Register der TSE-Hersteller wurden in dieser Version nicht abgefragt.", explain: "Zertifikate wurden nur offline geprüft (Format, Schlüssel, Kette im Export, Gültigkeit).", action: "Für Sie kein Handlungsbedarf."}
 
 # ---------------------------------------------------------------- extended (beyond AV)
 9001:
@@ -851,6 +978,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closings missing", msg: "Register {0}: {2} closing(s) missing — Z_NR {1}.", explain: "Closing numbers (Z_NR) must be consecutive; gaps suggest deleted or missing days.", action: "Export the full period; if closings were never made, ask your tax advisor."}
   vi: {title: "Thiếu khóa sổ", msg: "Máy {0}: thiếu {2} khóa sổ — Z_NR {1}.", explain: "Số khóa sổ (Z_NR) phải liên tục; bị thiếu cho thấy có ngày bị xóa hoặc thiếu.", action: "Xuất đủ cả giai đoạn; nếu có ngày không khóa sổ, hãy hỏi cố vấn thuế."}
+  de: {title: "Kassenabschlüsse fehlen", msg: "Kasse {0}: {2} Kassenabschluss/-abschlüsse fehlen — Z_NR {1}.", explain: "Abschlussnummern (Z_NR) müssen fortlaufend sein; Lücken deuten auf gelöschte oder fehlende Tage hin.", action: "Exportieren Sie den vollständigen Zeitraum; wurden Abschlüsse nie erstellt, fragen Sie Ihren Steuerberater."}
 9002:
   sev: E
   area: completeness
@@ -858,13 +986,15 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: H
   en: {title: "Closing number used twice", msg: "Register {0}: Z_NR {1} exists with two times ({2} and {3}).", explain: "Each closing number may only exist once per register.", action: "Ask your POS vendor."}
   vi: {title: "Số khóa sổ bị dùng hai lần", msg: "Máy {0}: Z_NR {1} có hai thời điểm khác nhau ({2} và {3}).", explain: "Mỗi số khóa sổ chỉ được có một lần trên mỗi máy.", action: "Hỏi nhà cung cấp máy tính tiền."}
+  de: {title: "Abschlussnummer doppelt verwendet", msg: "Kasse {0}: Z_NR {1} existiert mit zwei Zeitpunkten ({2} und {3}).", explain: "Jede Abschlussnummer darf je Kasse nur einmal vorkommen.", action: "Fragen Sie Ihren Kassenhersteller."}
 9004:
   sev: E
   area: signatures
   owner: POS
-  risk: H
+  risk: M   # TSE: medium (30 Nov 2026), usually a POS export defect, e.g. CUKCUK
   en: {title: "Signature counter used twice", msg: "TSE {0}: signature counter {1} appears on receipts {2} and {3}.", explain: "The TSE counter increases with every signature; the same value twice is impossible for genuine data.", action: "Ask your POS vendor urgently."}
   vi: {title: "Bộ đếm chữ ký bị dùng hai lần", msg: "TSE {0}: bộ đếm chữ ký {1} xuất hiện ở phiếu {2} và {3}.", explain: "Bộ đếm của TSE tăng sau mỗi chữ ký; cùng một giá trị hai lần là không thể với dữ liệu thật.", action: "Hỏi nhà cung cấp máy tính tiền ngay."}
+  de: {title: "Signaturzähler doppelt verwendet", msg: "TSE {0}: Signaturzähler {1} erscheint auf den Belegen {2} und {3}.", explain: "Der TSE-Zähler steigt mit jeder Signatur; derselbe Wert zweimal ist bei echten Daten unmöglich.", action: "Wenden Sie sich dringend an Ihren Kassenhersteller."}
 9503:
   sev: W
   area: completeness
@@ -872,6 +1002,7 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "Start after end", msg: "Receipt {0}: {1} {2} is after {3} {4}.", explain: "A process cannot end before it starts — usually a clock or time-zone problem.", action: "Check the clock and time zone of the POS / TSE."}
   vi: {title: "Thời điểm bắt đầu sau kết thúc", msg: "Phiếu {0}: {1} {2} sau {3} {4}.", explain: "Một giao dịch không thể kết thúc trước khi bắt đầu — thường do sai đồng hồ hoặc múi giờ.", action: "Kiểm tra đồng hồ và múi giờ của máy tính tiền / TSE."}
+  de: {title: "Beginn nach dem Ende", msg: "Beleg {0}: {1} {2} liegt nach {3} {4}.", explain: "Ein Vorgang kann nicht enden, bevor er beginnt — meist ein Problem mit der Uhr oder der Zeitzone.", action: "Prüfen Sie Uhr und Zeitzone von Kasse / TSE."}
 9505:
   sev: W
   area: completeness
@@ -879,3 +1010,4 @@ _terms:      # language-neutral parameter tokens "@key|arg|arg" used in result.j
   risk: M
   en: {title: "POS and TSE clocks differ", msg: "Receipt {0}: POS end time {1} and TSE time {2} differ by {3} min.", explain: "The POS clock or the time zone of the exported times is wrong.", action: "Check the clock and time-zone settings of the POS."}
   vi: {title: "Đồng hồ máy tính tiền và TSE lệch nhau", msg: "Phiếu {0}: giờ kết thúc trên máy {1} và giờ TSE {2} lệch nhau {3} phút.", explain: "Đồng hồ máy tính tiền hoặc múi giờ của thời gian xuất ra bị sai.", action: "Kiểm tra đồng hồ và múi giờ của máy tính tiền."}
+  de: {title: "Uhren von Kasse und TSE weichen ab", msg: "Beleg {0}: Endzeit der Kasse {1} und TSE-Zeit {2} weichen um {3} min ab.", explain: "Die Uhr der Kasse oder die Zeitzone der exportierten Zeiten ist falsch.", action: "Prüfen Sie Uhr- und Zeitzoneneinstellungen der Kasse."}

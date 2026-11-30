@@ -105,7 +105,7 @@ def run(*cmd):
 def build(out: Path) -> None:
     sys.path.insert(0, str(SRC))
     from dsfv import __version__
-    from dsfv.i18n import LANGS, ui_all
+    from dsfv.i18n import DEFAULT_LANG, LANGS, ui_all
 
     if out.exists():
         shutil.rmtree(out)
@@ -139,13 +139,13 @@ def build(out: Path) -> None:
         for k in [k for k in s if k.startswith("pages_")]:
             s[k[len("pages_"):]] = s.pop(k)          # pages_privacy → privacy, pages_engine_runtime → engine_runtime
         strings[lg] = s
-    config = {"token": "", "version": __version__, "lang": "vi", "strings": strings, "build": build_id}
+    config = {"token": "", "version": __version__, "lang": DEFAULT_LANG, "strings": strings, "build": build_id}
     (out / "config.js").write_text("window.DSFV = " + json.dumps(config, ensure_ascii=False) + ";\n",
                                    encoding="utf-8")
 
     from jinja2 import Environment, FileSystemLoader, select_autoescape
     env = Environment(loader=FileSystemLoader(str(PAGES)), autoescape=select_autoescape(["html", "j2"]))
-    html = env.get_template("index.html.j2").render(lang="vi", langs=list(LANGS), version=__version__,
+    html = env.get_template("index.html.j2").render(lang=DEFAULT_LANG, langs=list(LANGS), version=__version__,
                                                     build=build_id, csp=CSP)
     (out / "index.html").write_text(html, encoding="utf-8")
     shutil.copyfile(STATIC / "app.js", out / "app.js")

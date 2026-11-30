@@ -50,13 +50,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 
 from .. import __version__
-from ..i18n import LANGS
+from ..i18n import DEFAULT_LANG, LANGS
 
 MAX_UPLOAD = 8 * 1024 ** 3          # all files of one job together
 MAX_FILES = 20000
 CHUNK = 1024 * 1024
 TMP_PREFIX = "dsfv-web-"
 STALE_SECONDS = 6 * 3600
+# What the browser app offers as downloads: the findings workbook per language and result.json.
+# The dashboard and the full report are rendered on request (tabs, "Open the full report"), not as files.
+WEB_FORMATS = ("xlsx", "json")
 STAGES = ("read+validate", "assemble", "arithmetic", "signatures", "certificates", "extended", "enrich", "reports")
 
 
@@ -275,7 +278,7 @@ class App:
                 es.result = result
                 progress("reports", None, None)
                 es.out = os.path.join(job.dir, f"export-{es.idx}")
-                written = render_all(result, es.out, langs=list(LANGS), formats=["html", "xlsx", "csv", "json"])
+                written = render_all(result, es.out, langs=list(LANGS), formats=list(WEB_FORMATS))
                 es.files = [os.path.basename(p) for p in written]
                 es.seconds = round(time.perf_counter() - t0, 1)
                 es.stage = None
@@ -415,8 +418,8 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"{}")
 
     def _lang(self, q):
-        lang = q.get("lang", "vi")
-        return lang if lang in LANGS else "vi"
+        lang = q.get("lang", DEFAULT_LANG)
+        return lang if lang in LANGS else DEFAULT_LANG
 
     # --------------------------------------------------------------- routing
     def do_HEAD(self):
@@ -628,7 +631,7 @@ def make_server(port=8765, workdir=None, jobs=None):
     return app, httpd, f"http://127.0.0.1:{port}/"
 
 
-def serve(port=8765, open_browser=True, jobs=None, lang="vi") -> int:
+def serve(port=8765, open_browser=True, jobs=None, lang=DEFAULT_LANG) -> int:
     app, httpd, url = make_server(port, jobs=jobs)
     print(f"SuperVerify {__version__}")
     print(f"Đang chạy tại / Running at: {url}")
@@ -636,7 +639,7 @@ def serve(port=8765, open_browser=True, jobs=None, lang="vi") -> int:
     print("Keep this window open while you use it. Close it (or press Ctrl+C) to stop and delete all uploads.")
     keep = _install_stop_handlers(app)          # noqa: F841 - the Windows callback must stay referenced
     if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url + (f"?lang={lang}" if lang != "vi" else ""))).start()
+        threading.Timer(0.6, lambda: webbrowser.open(url + (f"?lang={lang}" if lang != DEFAULT_LANG else ""))).start()
     try:
         httpd.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

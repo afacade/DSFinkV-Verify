@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **TSE errors are Medium risk**: every code in the areas TSE signatures and Certificates is risk M at most (was
+  High for 511, 512, 514–517, 524, 525, 528, 600, 601, 9004, 9007, 9009). They usually come from the POS export
+  (e.g. CUKCUK), so TSE problems alone now give a yellow light, not red.
+- **Dashboard:** the section "Who needs to act" is removed (labels `dash.who_title`, `dash.who_sub` too); the
+  owner stays a column of the top-issues table.
 - **New look: SuperVerify logo and design system** (docs/output/design.md). The logo (black square, check mark that
   breaks out of the frame with a red tip, lowercase wordmark *super verify*) is in the app header, the dashboard and
   the HTML report, as browser-tab icon (`favicon.svg` / `.ico`) and as the Windows desktop-shortcut icon
@@ -14,11 +19,14 @@
   the Windows launcher `SuperVerify.bat`, the desktop shortcut (the old one is removed on install), the release
   folder and zip, the all-files download `SuperVerify_<name>_<period>.zip`, README and docs. The Python package and
   the command stay `dsfv`.
-- **Findings file** (XLSX, the browser's Findings tab, findings CSV) lists only errors with codes below 1000
-  that occur at least 5 times; warnings 1000+, audit checks 9000+ and rarer errors are left out. A line "In this
-  file" on the summary says how many findings were left out. The verdict, area lights, HTML report, dashboard,
-  summary CSV and result.json still use every finding. Rule: `report/sheets.py` (`FINDINGS_MAX_CODE`,
-  `FINDINGS_MIN_COUNT`).
+- **German** (`de`) for every code, cause, term and label; **English is now the default language** (page,
+  `serve --lang`, report order). Languages: en, vi, de (`i18n.LANGS`); German numbers 1.234,56 and dates 05.01.2026.
+- **Browser downloads** (Pages and `dsfv serve`): only the findings workbook in en, vi and de plus result.json;
+  the all-files zip holds those four. Dashboard and full report stay in the app. The CLI still writes everything.
+- **Findings file** (XLSX, the browser's Findings tab, findings CSV) lists errors with codes below 1000 only;
+  warnings 1000+ and audit checks 9000+ are left out (rule: `report/sheets.py`, `FINDINGS_MAX_CODE`). A line "In
+  this file" on the summary says how many findings were left out. The verdict, area lights, HTML report,
+  dashboard, summary CSV and result.json still use every finding.
 - **GitHub Pages:** Pyodide is now hosted with the site (`site/pyodide/`, downloaded at build time and checked
   against pyodide-lock.json), so the page loads nothing from other servers. Fixes "Failed to execute
   'importScripts'" when the jsDelivr CDN is blocked.
@@ -26,9 +34,9 @@
   in a Web Worker (`src/dsfv/web/browser.py`, `pages/`); files are read in place (WORKERFS) and never uploaded;
   downloads and report pages are blob URLs. Same page and `app.js` as `dsfv serve` (a transport hook), same JSON.
   `scripts/build_pages.py` builds `site/`; `.github/workflows/pages.yml` tests, builds and deploys on push to main.
-- `ui.yaml`: `pages_*` texts (vi / en) that replace upload wording on the Pages build, plus engine-loading texts.
+- `ui.yaml`: `pages_*` texts (en / vi / de) that replace upload wording on the Pages build, plus engine-loading texts.
 - `server.py`: `App._notify` hook on progress and state changes (no-op for `dsfv serve`).
-- Tests: `test_browser.py`.
+- Tests: `test_browser.py`, `test_i18n.py`.
 
 ## 0.3.0 — 27 Nov 2026
 - **Browser app** `dsfv serve` (Windows: double-click *DSFinV-K Check*): upload a zip or a folder (button or drag

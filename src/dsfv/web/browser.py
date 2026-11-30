@@ -143,10 +143,10 @@ class BrowserApp(App):
         es = job.exports[int(p[3])]
         if es.state != "done":
             return _json({"error": "export not checked yet"}, 409)
-        lang = q.get("lang", "vi")
-        from ..i18n import LANGS
+        from ..i18n import DEFAULT_LANG, LANGS
+        lang = q.get("lang", DEFAULT_LANG)
         if lang not in LANGS:
-            lang = "vi"
+            lang = DEFAULT_LANG
         what = p[4]
         if what == "sheets" and len(p) == 5:
             sheets = es.sheets(lang)

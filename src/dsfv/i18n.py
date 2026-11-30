@@ -1,4 +1,4 @@
-"""Text for codes and labels (vi / en). The engine never produces text; everything is rendered here.
+"""Text for codes and labels (en / vi / de; English is the default). The engine never produces text; everything is rendered here.
 
 Parameters in result.json are language-neutral. A parameter of the form "@key|arg|arg" is a term from
 catalog.yaml `_terms`, rendered in the report language.
@@ -12,7 +12,9 @@ from importlib import resources
 
 import yaml
 
-LANGS = ("vi", "en")
+LANGS = ("en", "vi", "de")       # the first one is the default
+DEFAULT_LANG = LANGS[0]
+DECIMAL_COMMA = ("vi", "de")     # 1.234,56 instead of 1,234.56
 SEVERITIES = ("E", "W", "I")
 RISKS = ("H", "M", "L", "-")
 AREAS = ("structure", "sums", "signatures", "certificates", "completeness")
@@ -116,7 +118,7 @@ def message(code: int, params, lang: str) -> str:
 # ---------------------------------------------------------------- locale formatting
 def fmt_int(n, lang: str) -> str:
     s = f"{int(n):,}"
-    return s.replace(",", ".") if lang == "vi" else s
+    return s.replace(",", ".") if lang in DECIMAL_COMMA else s
 
 
 def fmt_money(value, lang: str) -> str:
@@ -127,7 +129,7 @@ def fmt_money(value, lang: str) -> str:
     whole, _, frac = str(value).lstrip("-").partition(".")
     frac = (frac + "00")[:2]
     w = fmt_int(int(whole or 0), lang)
-    s = f"{w},{frac}" if lang == "vi" else f"{w}.{frac}"
+    s = f"{w},{frac}" if lang in DECIMAL_COMMA else f"{w}.{frac}"
     return ("-" if neg else "") + s
 
 
@@ -138,16 +140,25 @@ def fmt_pct(num, den, lang: str) -> str:
     s = f"{p:.1f}" if p < 100 else "100"
     if p < 100 and s == "100.0":
         s = "99.9"                    # never round a shortfall up to 100 %
-    return (s.replace(".", ",") if lang == "vi" else s) + " %"
+    return dec(s, lang) + " %"
+
+
+def dec(s, lang: str) -> str:
+    """A number already formatted with '.' as decimal point, in the language's decimal symbol."""
+    return str(s).replace(".", ",") if lang in DECIMAL_COMMA else str(s)
 
 
 def fmt_date(iso: str | None, lang: str) -> str:
-    """'2026-01-05' (or longer ISO) → 05/01/2026 (vi) or 2026-01-05 (en)."""
+    """'2026-01-05' (or longer ISO) → 2026-01-05 (en), 05/01/2026 (vi) or 05.01.2026 (de)."""
     if not iso:
         return ""
     d = str(iso)[:10]
     if len(d) == 10 and d[4] == "-" and d[7] == "-":
-        return f"{d[8:10]}/{d[5:7]}/{d[0:4]}" if lang == "vi" else d
+        if lang == "vi":
+            return f"{d[8:10]}/{d[5:7]}/{d[0:4]}"
+        if lang == "de":
+            return f"{d[8:10]}.{d[5:7]}.{d[0:4]}"
+        return d
     return str(iso)
 
 
@@ -156,7 +167,8 @@ def fill_ui(template: str, **kw) -> str:
 
 
 def fmt_datetime(raw, lang: str) -> str:
-    """'2024-09-06T17:18:50+02:00' → '06/09/2024 17:18:50' (vi) or '2024-09-06 17:18:50' (en); UTC times get ' UTC'."""
+    """'2024-09-06T17:18:50+02:00' → '2024-09-06 17:18:50' (en), '06/09/2024 17:18:50' (vi), '06.09.2024 17:18:50' (de);
+    UTC times get ' UTC'."""
     if not raw:
         return ""
     r = str(raw)

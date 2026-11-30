@@ -6,9 +6,11 @@
   business name folded to ASCII ("Nhà hàng Hoa Sen GmbH" → `Nha-hang-Hoa-Sen-GmbH`).
 - **CSV**: `;` as separator (opens in Vietnamese and German Excel), UTF-8 with BOM, values starting with `= + @`
   prefixed with `'` so Excel never runs them as formulas. XLSX writes every text as text for the same reason.
-- **Risk of 517**: an invalid signature stays risk **High** even when its cause is found — the auditor's software
-  shows it as invalid all the same. The label says "High — cause found, fixable in the export" and the cause is
-  printed in bold. (The plan below said Medium.)
+- **TSE errors are Medium risk** (since 30 Nov 2026): every code in the areas *TSE signatures* and *Certificates*
+  has risk M at most in catalog.yaml (511, 512, 514–517, 524, 525, 528, 600, 601, 9004, 9007, 9009 were High).
+  They are usually a defect of the POS export — the team sees them with CUKCUK — not of the TSE data, so the TSE
+  light and the overall result turn yellow, not red, when TSE errors are the only problems. (Until then 517 stayed
+  High even with a known cause.)
 - **9901** is folded into the 517 group (cause line) and the TSE table, not listed as an issue of its own; it stays in
   the findings sheet and CSV.
 - **Traffic lights**: red = any risk-H issue in the area; yellow = any risk-M issue, any error, or the area checked
@@ -28,13 +30,13 @@ code** (file, line, Z_NR, closing date, BON_ID, POS_ZEILE, receipt date & time, 
 cause), Closings, TSE & certificates, Run info. The single "Findings" sheet of the plan below became one sheet
 per code.
 
-**What the findings file lists (since 30 Nov 2026):** only **errors with codes below 1000 that occur at least 5
-times** (`sheets.in_findings_file`; `FINDINGS_MAX_CODE = 1000`, `FINDINGS_MIN_COUNT = 5`). Warnings 1000+, audit
-checks 9000+ and errors found 1–4 times are left out of the code sheets, the summary's issue table and
-`findings_<…>.csv`. The count per code is the true number from `stats.findings_by_code`, not the capped row
-count. The summary sheet keeps the full verdict and area lights and adds a line "In this file" / "Trong tệp này"
-with the number of findings and codes left out. The HTML report, dashboard, `summary_<…>.csv` and result.json
-still list everything. Asked for after the hand-trimmed Myly Wok files (`…_vi_rut-gon.xlsx`, `…_en_short.xlsx`).
+**What the findings file lists (since 30 Nov 2026):** only **errors with codes below 1000**, however often they
+occur (`sheets.in_findings_file`, `FINDINGS_MAX_CODE = 1000`). Warnings 1000+ and audit checks 9000+ are left out
+of the code sheets, the summary's issue table and `findings_<…>.csv`. The summary sheet keeps the full verdict and
+area lights and adds a line "In this file" / "Trong tệp này" / "In dieser Datei" with the number of findings and
+codes left out. The HTML report, dashboard, `summary_<…>.csv` and result.json still list everything. History: a
+first version (30 Nov) also dropped errors found fewer than 5 times; that was taken back the same day, rare
+errors are listed again.
 
 ## Files per run
 | File | For | Content |
@@ -42,12 +44,12 @@ still list everything. Asked for after the hand-trimmed Myly Wok files (`…_vi_
 | `result.json` | machines, re-rendering, parity tests | every finding, language-neutral (schema below) |
 | `dashboard_<name>_<from>-<to>_<lang>.html` | owner, at a glance | **dashboard** (section below); button to the report (since 0.2.2) |
 | `report_<name>_<from>-<to>_<lang>.html` | owner, tax advisor | **summary error report**: verdict, top issues, per-closing table; printable (PDF in v1.3); link to the dashboard at the top |
-| `findings_<name>_<from>-<to>_<lang>.xlsx` | tax advisor, POS vendor | sheet 1 = the same summary; then one sheet per error code (codes < 1000, ≥ 5 findings, see above) |
+| `findings_<name>_<from>-<to>_<lang>.xlsx` | tax advisor, POS vendor | sheet 1 = the same summary; then one sheet per error code (codes < 1000, see above) |
 | `summary_<lang>.csv` | quick import | one row per grouped issue |
 | `findings_<lang>.csv` | POS vendor | one row per finding of the codes in the XLSX (UTF-8 with BOM so Excel shows "ệ, ü" correctly) |
 | `dsfv-<timestamp>.log` | support | run log |
 
-Default languages: `vi` and `en` (one file set each). `de` optional. `dsfv render result.json --lang de` re-renders without re-checking.
+Default languages: `en`, `vi` and `de` (one file set each; English first since 30 Nov 2026). `dsfv render result.json --lang de` re-renders without re-checking.
 The dashboard is written whenever `html` is among the formats (`check` and `render`), so `run_check.ps1` packs it into the ZIP to send without changes.
 
 ## Dashboard (built in dsfv 0.2.2, 25 Nov 2026)
@@ -69,7 +71,7 @@ can be emailed, prints on A4, follows light / dark mode. Sections, top to bottom
 6. **Closings by day**: calendar from the first to the last closing; each day colored by the most serious finding of its closings (errors / warnings only / no findings / could not be checked); tooltip with date, Z_NR, revenue, number of issues.
 7. **Receipts without a valid TSE signature, per month**: stacked columns, *signature invalid* (critical red) + *no checkable signature* (TSE data missing or incomplete, orange); a ✓ line when every receipt is valid. Hidden in `quick`.
 8. **Revenue per closing day**: sum of the receipts (UMS_BRUTTO, Beleg only) — the same number as the report's revenue column; the line breaks across gaps of more than 3 days.
-9. **Who needs to act**: number of different issues per owner.
+9. ~~Who needs to act~~ — removed 30 Nov 2026 (the owner is still a column of the top-issues table).
 10. **All closings**: collapsible table (the table view behind the charts; also for screen readers and print).
 
 Colors: status palette for state (good / warning / serious / critical, grey = not checked), always paired with an icon,
@@ -98,7 +100,7 @@ Stats: `transactions`, `signatures_checked`, `signatures_valid`, `findings_by_co
    | TSE signatures | A5–A6 |
    | Certificates | A7 |
    | Completeness & plausibility | A8, A10 |
-   Red = at least one finding with risk H in the area (unexplained 517 counts as H). Yellow = risk M findings, or the area could only be checked partly (environment). Green = only L warnings or info.
+   Red = at least one finding with risk H in the area (TSE errors are at most M since 30 Nov 2026). Yellow = risk M findings, or the area could only be checked partly (environment). Green = only L warnings or info.
 3. **Key figures** — % receipts with a valid signature; closings with consistent sums; number of issues per severity.
 4. **Top issues** (grouped, sorted by risk, then count):
    | Column | Example (en) |

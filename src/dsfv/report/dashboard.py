@@ -2,7 +2,7 @@
 
 Nothing is recalculated here that the report also shows: lights, groups, risks, owners and "could not be
 checked" come from build_view(), so the dashboard and the report can never disagree. The dashboard only adds
-charts (calendar, revenue, unsigned receipts per month, who needs to act).
+charts (calendar, revenue, unsigned receipts per month).
 
 Charts are inline SVG built here; the page is self-contained (no scripts or fonts from the network), works
 offline, prints on A4, and is light only. Design system (docs/output/design.md): square marks, status
@@ -20,7 +20,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescap
 from markupsafe import Markup, escape
 
 from ..brand import report_context
-from ..i18n import fill_ui, fmt_date, fmt_int, fmt_money, fmt_pct, meta
+from ..i18n import dec, fill_ui, fmt_date, fmt_int, fmt_money, fmt_pct, meta
 
 ICON = {"red": "✕", "yellow": "!", "green": "✓", "grey": "–"}
 DAY_RANK = {"E": 3, "W": 2, "ok": 1, "none": 0}
@@ -61,7 +61,7 @@ def _compact(n: float, lang: str) -> str:
         return fmt_int(round(n), lang)
     v, suf = (n / 1000, "K") if abs(n) < 1_000_000 else (n / 1_000_000, "M")
     s = f"{v:.0f}" if v == int(v) else f"{v:.1f}"
-    return (s.replace(".", ",") if lang == "vi" else s) + suf
+    return dec(s, lang) + suf
 
 
 def _ticks(vmax: float, n: int = 4) -> list:
@@ -82,16 +82,6 @@ def _bar_v(x, y, w, h, r=0.0):
     b = y + h
     return (f"M{x:.1f},{b:.1f}V{y + r:.1f}Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f}"
             f"H{x + w - r:.1f}Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f}V{b:.1f}Z")
-
-
-def _bar_h(x, y, length, h, r=0.0):
-    """Bar from the baseline x to the right; square ends (design system), r rounds the data end."""
-    if length <= 0:
-        return ""
-    r = min(r, h / 2, length)
-    e = x + length
-    return (f"M{x:.1f},{y:.1f}H{e - r:.1f}Q{e:.1f},{y:.1f} {e:.1f},{y + r:.1f}"
-            f"V{y + h - r:.1f}Q{e:.1f},{y + h:.1f} {e - r:.1f},{y + h:.1f}H{x:.1f}Z")
 
 
 def _a(v) -> str:
@@ -337,32 +327,6 @@ def svg_unsigned(closings, view):
     return Markup("".join(out)), has
 
 
-def svg_owners(issues, view) -> str:
-    lang = view["lang"]
-    cnt = defaultdict(int)
-    for i in issues:
-        if i["sev"] != "I":
-            cnt[i["owner"]] += 1
-    if not cnt:
-        return ""
-    rows = sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))
-    W, rowh, L0, R, bh = 960, 32, 250, 50, 20
-    H = rowh * len(rows) + 6
-    vmax = rows[0][1]
-    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{_a(view["L"]["dash"]["who_title"])}">',
-           f'<line class="axis" x1="{L0}" x2="{L0}" y1="0" y2="{H - 2}"/>']
-    for i, (owner, n) in enumerate(rows):
-        y = 4 + i * rowh
-        length = n / vmax * (W - L0 - R)
-        out.append(f'<text class="lbl" x="{L0 - 10}" y="{y + 15}" text-anchor="end">{_a(owner)}</text>'
-                   f'<path class="bar" d="{_bar_h(L0, y, length, bh)}"/>'
-                   f'<text class="val num" x="{L0 + length + 8:.1f}" y="{y + 15}">{fmt_int(n, lang)}</text>'
-                   f'<rect class="hit" x="{L0}" y="{y}" width="{W - L0 - R}" height="{bh}" '
-                   f'data-tip="{_a(owner)} · {fmt_int(n, lang)}"/>')
-    out.append("</svg>")
-    return "".join(out)
-
-
 # ---------------------------------------------------------------- page
 def build(view: dict, report_href: str = "") -> dict:
     lang, L = view["lang"], view["L"]
@@ -437,7 +401,6 @@ def build(view: dict, report_href: str = "") -> dict:
         "sig_has": sig_info if isinstance(sig_info, dict) else {},
         "sig_ok": sig_info if isinstance(sig_info, str) else "",
         "top": top, "more": max(0, len(issues) - TOP),
-        "owners": Markup(svg_owners(issues, view)),
         "table": table, "multi_register": len({c["row"]["kasse"] for c in closings}) > 1,
     }
 

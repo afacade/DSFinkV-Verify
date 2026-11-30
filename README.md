@@ -1,10 +1,10 @@
-# SuperVerify — DSFinV-K export checker (vi / en)
+# SuperVerify — DSFinV-K export checker (en / vi / de)
 
 The Python package and the command line tool are called `dsfv` (`pip install`, `dsfv check`, `dsfv serve`);
 everything a user sees is called **SuperVerify**.
 
 Checks a restaurant's DSFinV-K cash register export the way a tax auditor's software would, before a
-Kassennachschau or Außenprüfung, and writes a summary error report and a dashboard in **Vietnamese and English**.
+Kassennachschau or Außenprüfung, and writes a summary error report and a dashboard in **English (default), Vietnamese and German**.
 Since 0.3.0 it also runs **in the browser** (`dsfv serve`): upload a zip or a folder, see what was uploaded, and
 read the dashboard and the findings workbook on the page.
 
@@ -16,7 +16,7 @@ are additional audit checks (missing closings, duplicate signature counters, clo
 | Path | Content |
 |---|---|
 | `src/dsfv/` | the checker (Python package) |
-| `src/dsfv/data/` | `catalog.yaml` (codes, vi / en texts), `ui.yaml` (report and dashboard labels), `schema.yaml`, `enums.yaml` |
+| `src/dsfv/data/` | `catalog.yaml` (codes, en / vi / de texts), `ui.yaml` (report and dashboard labels), `schema.yaml`, `enums.yaml` |
 | `src/dsfv/report/` | renderers: HTML report, dashboard, XLSX, CSV; `sheets.py` = the findings workbook as data (XLSX and browser); Jinja templates in `templates/` |
 | `src/dsfv/web/` | the local web app (`dsfv serve`): `server.py` (stdlib HTTP server, jobs, API), `static/` (page, JS, CSS) |
 | `src/dsfv/web/browser.py`, `pages/` | the same app on **GitHub Pages**, with no server: the checker runs in the browser tab (Pyodide) |
@@ -64,7 +64,8 @@ On Windows: double-click **SuperVerify** (see `windows/README - Đọc trước.
    progress (reading, signatures n / total, reports).
 3. Results per export, in three tabs: **Dashboard**, **Findings** (the same sheets as the Excel file: summary,
    one sheet per code, closings, TSE, run info; sort, filter per column, search, row details) and **Downloads**
-   (every file in vi and en, or all as one zip). VI / EN switch in the header.
+   (the findings Excel file in English, Vietnamese and German, and result.json, or all four as one zip).
+   EN / VI / DE switch in the header; English is the default.
 
 Privacy and limits (team use on each person's own PC):
 
@@ -92,7 +93,7 @@ dsfv demo demo-export/ --days 5                # synthetic export signed by a so
 | `--profile full` | default; every check |
 | `--profile lenient` | length, decimal and TSE-time format problems are warnings (1114, 1115, 1119) instead of errors |
 | `--profile quick` | skips TSE signatures and certificates |
-| `--lang vi,en` | report languages (default both) |
+| `--lang en,vi,de` | report languages (default all three; English first) |
 | `--format html,xlsx,csv,json` | outputs (default all) |
 | `--dsfinvk-version auto\|2.x` | default `auto` = from `TAXONOMIE_VERSION` in cashpointclosing.csv, else 2.4 |
 | `--threads N` | processes for signature checks (default: all CPUs for exports with ≥ 3 000 signatures) |
@@ -109,11 +110,11 @@ See `docs/algorithm/01-parse-index-csv.md` §1.
 
 | File | Content |
 |---|---|
-| `dashboard_<name>_<period>_<lang>.html` | **one-page overview**: traffic lights, key figures, "could not be checked", top issues, calendar of closings, receipts without a valid TSE signature per month, revenue per day, who needs to act; links to the report (since 0.2.2) |
+| `dashboard_<name>_<period>_<lang>.html` | **one-page overview**: traffic lights, key figures, "could not be checked", top issues, calendar of closings, receipts without a valid TSE signature per month, revenue per day; links to the report (since 0.2.2) |
 | `report_<name>_<period>_<lang>.html` | summary report: traffic light per area, key figures, grouped issues with meaning / what to do / who, closings table, TSEs and certificates; printable; links to the dashboard |
-| `findings_<name>_<period>_<lang>.xlsx` | Summary (each code links to its sheet), **one sheet per error code** (file, line, Z_NR, closing date, BON_ID, receipt date & time, field, value found, value expected, message, cause), Closings, TSE & certificates, Run info |
+| `findings_<name>_<period>_<lang>.xlsx` | Summary (each code links to its sheet), **one sheet per error code below 1000** (warnings 1000+ and audit checks 9000+ are left out) (file, line, Z_NR, closing date, BON_ID, receipt date & time, field, value found, value expected, message, cause), Closings, TSE & certificates, Run info |
 | `summary_<name>_<period>_<lang>.csv` | one row per issue group (`;`, UTF-8 with BOM) |
-| `findings_<name>_<period>_<lang>.csv` | one row per finding |
+| `findings_<name>_<period>_<lang>.csv` | one row per finding of the codes in the Excel file |
 | `result_<name>_<period>.json` | language-neutral result; `dsfv render` re-creates every report and dashboard from it |
 | `dsfv-<timestamp>.log` | run log for support |
 

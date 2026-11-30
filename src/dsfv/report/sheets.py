@@ -27,10 +27,9 @@ def _or_na(v):
 
 
 # What the findings file (XLSX, the browser's Findings tab, findings CSV) lists: errors only, codes below 1000
-# (no 1000s warnings, no 9000s audit checks), and only codes found more than 4 times. The HTML report, the
-# dashboard, the summary CSV and result.json keep every finding; so do the verdict and the area lights.
+# (no 1000s warnings, no 9000s audit checks), however often they occur. The HTML report, the dashboard, the
+# summary CSV and result.json keep every finding; so do the verdict and the area lights.
 FINDINGS_MAX_CODE = 1000
-FINDINGS_MIN_COUNT = 5
 
 
 def code_counts(view: dict) -> dict:
@@ -46,7 +45,7 @@ def code_counts(view: dict) -> dict:
 
 
 def in_findings_file(code, count) -> bool:
-    return int(code) < FINDINGS_MAX_CODE and count >= FINDINGS_MIN_COUNT
+    return int(code) < FINDINGS_MAX_CODE and count > 0
 
 
 def kept_codes(view: dict) -> set:
@@ -98,8 +97,7 @@ def build_sheets(view: dict) -> list:
             (L["generated"], hd["generated"]), (L["tool"], hd["tool"]), (L["input_hash"], hd["sha256"])]
     counts = code_counts(view)
     left = {c: n for c, n in counts.items() if n and c not in keep}
-    info.append((L["findings_scope"], L["findings_scope_text"]
-                 .replace("{min}", str(FINDINGS_MIN_COUNT)).replace("{max}", str(FINDINGS_MAX_CODE))
+    info.append((L["findings_scope"], L["findings_scope_text"].replace("{max}", str(FINDINGS_MAX_CODE))
                  .replace("{n}", str(sum(left.values()))).replace("{codes}", str(len(left)))))
     areas = []
     for a in view["areas"]:

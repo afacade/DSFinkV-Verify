@@ -10,7 +10,7 @@ own PC**, for the owner and the team. A shared server (option 2) is not built.
 | Where it runs | on the user's own PC, started by double-clicking *SuperVerify* (Windows) or `dsfv serve` |
 | Who can open it | only that PC: binds 127.0.0.1 |
 | History | none. Checks are listed only while the server runs; closing the window deletes uploads and results. To see a check again, run it again |
-| Languages | vi (default) and en, switch in the header; reports are rendered in both |
+| Languages | en (default), vi and de, switch in the header (EN / VI / DE); the dashboard, report and Findings tab render in the chosen language. Changed 30 Nov 2026: English became the default and German was added |
 | Dependencies | none new: stdlib `http.server` (ThreadingHTTPServer), Jinja2 for the page, vanilla JS (no build step) |
 
 ## Screens
@@ -29,8 +29,10 @@ own PC**, for the owner and the team. A shared server (option 2) is not built.
      severity dot and row count, Closings, TSE & certificates, Run info). Table sheets use a virtual-scroll grid:
      sort by column, filter per column, search across the sheet (accent-insensitive: "loi" finds "lỗi"), row
      count, *Clear filters*, click a row for all its fields. In the summary, a code opens its sheet.
-   - **Downloads** — every file per language (Excel, HTML report, dashboard, summary CSV, findings CSV) plus
-     `result.json`, or *All files (zip)*. Same files as the command line writes.
+   - **Downloads** — since 30 Nov 2026 only the findings workbook `findings_<…>_<lang>.xlsx` in en, vi and de plus
+     `result.json`, or *All files (zip)* with those four files (`server.WEB_FORMATS = ("xlsx", "json")`). The
+     dashboard and the full report are still shown in the app (tab, *Open the full report*), rendered on request;
+     the command line still writes every format.
 4. **Checks in this session** — header menu with every check since the server started; delete removes its files.
 
 Routing is in the URL hash (`#/job/<id>/<export>/<tab>/<sheet>`), so back / forward and reload work while the
@@ -47,7 +49,7 @@ same JSON. The XLSX output was compared cell by cell, format by format and width
 - One job per upload. Upload = `POST /api/jobs` (kind, label, profile, name) → one `PUT /api/jobs/<id>/files?path=`
   per file (streamed to disk, folder paths kept) → `POST /api/jobs/<id>/start`.
 - A single worker thread runs jobs one after the other: `discover()` (algorithm/01 §1, zips inside the zip) →
-  `run_check()` per export with a progress callback → `render_all()` for vi and en, all formats. The upload
+  `run_check()` per export with a progress callback → `render_all()` for en, vi and de, XLSX and JSON. The upload
   folder is deleted as soon as the check is done.
 - Read API: `GET /api/jobs`, `/api/jobs/<id>`, `…/exports/<n>/sheets` (list + summary), `…/sheets/<sheet id>`,
   `…/dashboard`, `…/report`, `…/files/<name>`, `…/zip`; `DELETE /api/jobs/<id>`.

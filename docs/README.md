@@ -5,7 +5,7 @@
 > **Main copy.** Copied from the claude.ai project "DSFinvK verify" (`dsfinvk-verify-docs/`) on 25 Nov 2026.
 > From now on edit the docs here, next to the code; upload changed files to the project if chats there should see them.
 
-A faster, offline-first re-implementation of the checks AmadeusVerify runs on German POS exports (DSFinV-K + TSE), with a summary error report in **Vietnamese** and **English** (German optional).
+A faster, offline-first re-implementation of the checks AmadeusVerify runs on German POS exports (DSFinV-K + TSE), with a summary error report in **English** (default), **Vietnamese** and **German**.
 Main use: a restaurant checks its own cash-register data *before* a Kassennachschau or tax audit does.
 
 **Read only the file you need.** Each file is self-contained and short.

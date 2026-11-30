@@ -17,7 +17,7 @@ import traceback
 from datetime import datetime
 
 from . import __version__
-from .i18n import LANGS, fill_ui, fmt_int, ui
+from .i18n import DEFAULT_LANG, LANGS, dec, fill_ui, fmt_int, ui
 
 EXIT_COULD_NOT_RUN = 3
 
@@ -80,12 +80,12 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="dsfv", description="SuperVerify: check a DSFinV-K cash register export and write a "
-                                "summary error report in Vietnamese and English.")
+                                "summary error report in English, Vietnamese and German.")
     p.add_argument("--version", action="version", version=f"dsfv {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def out_opts(sp, default_formats):
-        sp.add_argument("--lang", type=_langs, default=list(LANGS), help="report languages, e.g. vi,en (default: vi,en)")
+        sp.add_argument("--lang", type=_langs, default=list(LANGS), help="report languages, e.g. en,vi (default: en,vi,de)")
         sp.add_argument("--format", type=_formats, default=default_formats,
                         help="html,xlsx,csv,json (default: %(default)s)")
         sp.add_argument("--out", default="dsfv-report", help="output folder (default: %(default)s)")
@@ -113,7 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=8765, help="port on 127.0.0.1 (default: %(default)s; another free "
                                                           "port is used if it is taken)")
     s.add_argument("--no-browser", action="store_true", help="do not open the browser")
-    s.add_argument("--lang", choices=LANGS, default="vi", help="language the page opens in (default: vi)")
+    s.add_argument("--lang", choices=LANGS, default=DEFAULT_LANG, help="language the page opens in (default: en)")
     s.add_argument("--threads", "--jobs", dest="jobs", type=_positive, default=None,
                    help="processes for signature checks (default: all CPUs for large exports)")
 
@@ -254,7 +254,7 @@ def _finish(args, L, log, result, out_dir) -> int:
     secs = f"{(result.get('run', {}).get('timings') or {}).get('total', 0):.1f}"
     _say(args, fill_ui(L["cli_done"], closings=fmt_int(st.get("closings", 0), lang),
                        receipts=fmt_int(st.get("transactions", 0), lang),
-                       secs=secs.replace(".", ",") if lang == "vi" else secs,
+                       secs=dec(secs, lang),
                        E=fmt_int(sev["E"], lang), W=fmt_int(sev["W"], lang)))
     _say(args, L["cli_written"])
     for w in written:

@@ -113,3 +113,27 @@ def test_brand_in_dashboard_and_report(result):
         assert 'class="mark"' in page and 'class="mk-tip"' in page and "super verify" in page
         assert "http://" not in page and "https://" not in page
     assert "font-src data:" in CSP_REPORT
+
+
+def test_no_who_needs_to_act_section(result):
+    for lang in i18n.LANGS:
+        html = _render(result, lang)
+        assert "Who needs to act" not in html and "Ai cần xử lý" not in html and "Wer handeln muss" not in html
+        assert "who_title" not in i18n.ui(lang)["dash"]
+
+
+def test_tse_errors_are_medium_risk(tmp_path):
+    """TSE errors (signatures, certificates) are risk M at most: no TSE data on any receipt gives yellow, not red."""
+    for code, e in i18n.catalog()["codes"].items():
+        if e["area"] in ("signatures", "certificates"):
+            assert str(e["risk"]) != "H", code
+    folder = tmp_path / "export"
+    generate(str(folder), days=5, receipts_per_day=4, seed=8)
+    tse = folder / "transactions_tse.csv"
+    tse.write_text(tse.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    r = run_check(str(folder), profile="full", log=lambda *_: None)
+    v = build_view(r, "en")
+    g528 = [g for g in v["groups"] if g["code"] == 528]
+    assert g528 and all(g["risk"] == "M" for g in g528)
+    sig = next(a for a in v["areas"] if a["area"] == "signatures")
+    assert sig["light"] == "yellow"
