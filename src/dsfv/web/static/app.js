@@ -1,7 +1,10 @@
-/* DSFinV-K Check — browser front end for `dsfv serve`. No libraries; every text from an export is set as text. */
+/* DSFinV-K Check — browser front end for `dsfv serve`. No libraries; every text from an export is set as text.
+   The GitHub Pages build sets DSFV.transport (pages/pages.js): the same API answered by Python in a Web Worker,
+   with files read in place instead of uploaded, and downloads / report pages as blob URLs. */
 (() => {
   "use strict";
   const D = window.DSFV;
+  const T = D.transport || null;
   const qs = new URLSearchParams(location.search);
   let lang = D.strings[qs.get("lang")] ? qs.get("lang") : D.lang;
   const S = () => D.strings[lang];
@@ -63,6 +66,9 @@
     b.hidden = false;
   }
   async function api(method, path, body) {
+    if (T) {
+      try { return await T.api(method, path, body); } catch (e) { if (T.dead()) serverGone(); throw e; }
+    }
     const opt = { method, headers: { "X-DSFV-Token": D.token } };
     if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
     let r;
@@ -280,10 +286,16 @@
     selection = null;
     location.hash = "#/job/" + job.id;
     try {
-      let base = 0;
-      for (const { file, path } of sel.files) {
-        await putFile(job.id, path, file, (n) => { pending[job.id].done = base + n; updateUploadBar(job.id); });
-        base += file.size;
+      if (T) {
+        await T.addFiles(job.id, sel.files);
+        pending[job.id].done = sel.size;
+        updateUploadBar(job.id);
+      } else {
+        let base = 0;
+        for (const { file, path } of sel.files) {
+          await putFile(job.id, path, file, (n) => { pending[job.id].done = base + n; updateUploadBar(job.id); });
+          base += file.size;
+        }
       }
       await api("POST", `/api/jobs/${job.id}/start`);
       delete pending[job.id];
@@ -409,10 +421,13 @@
       }, x.summary ? lightPill(x.summary.overall, "") : null, x.name))));
     }
     const tabs = ["dashboard", "findings", "downloads"];
-    const reportUrl = `/api/jobs/${job.id}/exports/${exp}/report?lang=${lang}&${TQ}`;
+    const reportPath = `/api/jobs/${job.id}/exports/${exp}/report?lang=${lang}`;
+    const reportLink = T
+      ? h("a", { class: "btn ghost small", href: "#", onclick: (ev) => { ev.preventDefault(); T.openTab(reportPath); } }, S().open_report + " ↗")
+      : h("a", { class: "btn ghost small", href: `${reportPath}&${TQ}`, target: "_blank", rel: "noopener" }, S().open_report + " ↗");
     parts.push(h("div", { class: "tabs" }, tabs.map((t) => h("button", {
       class: "tab" + (current.tab === t ? " on" : ""), onclick: () => go({ job: job.id, exp, tab: t }),
-    }, S()["tab_" + t])), h("div", { class: "tabbar-right" }, h("a", { class: "btn ghost small", href: reportUrl, target: "_blank", rel: "noopener" }, S().open_report + " ↗"))));
+    }, S()["tab_" + t])), h("div", { class: "tabbar-right" }, reportLink)));
     const pane = h("div", { id: "pane" });
     parts.push(pane);
     box.replaceChildren(...parts);
@@ -421,9 +436,15 @@
     else renderDashboard(job, e, pane);
   }
   function renderDashboard(job, e, pane) {
-    const f = h("iframe", { class: "dash", title: S().tab_dashboard, src: `/api/jobs/${job.id}/exports/${e.idx}/dashboard?lang=${lang}&${TQ}` });
+    const dashPath = `/api/jobs/${job.id}/exports/${e.idx}/dashboard?lang=${lang}`;
+    const f = h("iframe", { class: "dash", title: S().tab_dashboard, src: T ? null : `${dashPath}&${TQ}` });
+    if (T) T.blobUrl(dashPath).then((u) => { f.src = u; }, () => serverGone());
     f.addEventListener("load", () => {
       try {
+        if (T) {    // the dashboard's own "open the full report" link (report_href = #dsfv-report)
+          const a = f.contentDocument.querySelector('a[href="#dsfv-report"]');
+          if (a) a.addEventListener("click", (ev) => { ev.preventDefault(); T.openTab(`/api/jobs/${job.id}/exports/${e.idx}/report?lang=${lang}`); });
+        }
         const fit = () => {
           const m = f.contentDocument.querySelector("main") || f.contentDocument.body;
           f.style.height = Math.ceil(m.getBoundingClientRect().bottom + f.contentWindow.scrollY + 24) + "px";
@@ -439,10 +460,14 @@
     const base = `/api/jobs/${job.id}/exports/${e.idx}`;
     const kinds = [["findings_", ".xlsx", "dl_xlsx", "📊"], ["report_", ".html", "dl_report", "📄"], ["dashboard_", ".html", "dl_dashboard", "📈"],
       ["summary_", ".csv", "dl_summary_csv", "🧾"], ["findings_", ".csv", "dl_findings_csv", "🧾"]];
-    const link = (name, label, ic) => h("a", { class: "dl", href: `${base}/files/${encodeURIComponent(name)}?${TQ}`, download: name },
+    // local server: plain links; Pages: the file is made into a blob when clicked
+    const dlAttrs = (path, name) => (T
+      ? { class: "dl", href: "#", onclick: (ev) => { ev.preventDefault(); T.download(path, name); } }
+      : { class: "dl", href: `${path}?${TQ}`, download: name || null });
+    const link = (name, label, ic) => h("a", dlAttrs(`${base}/files/${encodeURIComponent(name)}`, name),
       h("span", { class: "ic", text: ic }), h("span", { class: "t" }, h("b", { text: label }), h("span", { text: name })), h("span", { text: "⤓" }));
     const parts = [h("h2", { text: S().dl_title }), h("p", { class: "sub", text: S().dl_sub }),
-      h("div", { class: "dls" }, h("a", { class: "dl", href: `${base}/zip?${TQ}` }, h("span", { class: "ic", text: "🗜️" }),
+      h("div", { class: "dls" }, h("a", dlAttrs(`${base}/zip`, null), h("span", { class: "ic", text: "🗜️" }),
         h("span", { class: "t" }, h("b", { text: S().dl_all }), h("span", { text: `${e.files.length} files` })), h("span", { text: "⤓" })))];
     const langs = Object.keys(D.strings).sort((a, b) => (a === lang ? -1 : b === lang ? 1 : 0));
     for (const lg of langs) {

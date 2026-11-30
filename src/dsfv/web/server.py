@@ -245,6 +245,7 @@ class App:
         job.skipped = d.skipped
         job.exports = [ExportState(i, ex) for i, ex in enumerate(d.exports)]
         job.state = "running"
+        self._notify(job, True)
         try:
             for es, ex in zip(job.exports, d.exports):
                 if job.state == "deleted":
@@ -254,15 +255,18 @@ class App:
 
                 def progress(stage, done, total, es=es):
                     es.stage, es.done, es.total = stage, done, total
+                    self._notify(job)
                 try:
                     result = run_check(ex.source, profile=job.profile, jobs=self.sig_jobs, progress=progress,
                                        notes=d.notes(ex))
                 except (InputError, OSError) as e:
                     es.state, es.error = "failed", str(e)
+                    self._notify(job, True)
                     continue
                 except Exception as e:
                     es.state, es.error = "failed", f"{type(e).__name__}: {e}"
                     traceback.print_exc()
+                    self._notify(job, True)
                     continue
                 if job.name:
                     ent = result.setdefault("entity", {})
@@ -276,6 +280,7 @@ class App:
                 es.seconds = round(time.perf_counter() - t0, 1)
                 es.stage = None
                 es.state = "done"
+                self._notify(job, True)
         finally:
             d.cleanup()                 # temporary copies of inner archives
             shutil.rmtree(job.files_dir, ignore_errors=True)   # the upload is not needed any more
@@ -283,6 +288,9 @@ class App:
             job.state = "done" if any(e.state == "done" for e in job.exports) else "failed"
             if job.state == "failed" and not job.error:
                 job.error = "; ".join(e.error for e in job.exports if e.error) or "failed"
+
+    def _notify(self, job, force=False):
+        """Called on progress and state changes. The server is polled instead; the browser build pushes."""
 
     def close(self):
         for jid in list(self.jobs):

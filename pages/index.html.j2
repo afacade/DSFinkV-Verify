@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="referrer" content="no-referrer">
+<title>DSFinV-K Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23257de0%22/%3E%3Cpath d=%22M9 16.5l4.5 4.5L23 11%22 stroke=%22white%22 stroke-width=%223.2%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v={{ build }}">
+<style>
+.engine{display:flex;align-items:center;gap:10px;background:var(--s1-wash);color:var(--s1-ink);padding:10px 20px;font-weight:600}
+.engine.failed{background:#fde8e8;color:#8a1c1c}
+.engine .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+ animation:dsfv-spin .8s linear infinite;flex:none}
+.engine.failed .spin{display:none}
+@keyframes dsfv-spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/new"><span class="logo" aria-hidden="true">✓</span>DSFinV-K Check <span class="ver">{{ version }}</span></a>
+  <nav class="topnav">
+    <a class="btn ghost" id="nav-new" href="#/new"></a>
+    <div class="menu" id="checks-menu">
+      <button class="btn ghost" id="checks-btn" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu-panel" id="checks-panel" hidden></div>
+    </div>
+    <div class="seg" id="lang-switch" role="group" aria-label="Language">
+      {% for l in langs %}<button data-lang="{{ l }}">{{ l | upper }}</button>{% endfor %}
+    </div>
+  </nav>
+</header>
+<div class="engine" id="engine" role="status" aria-live="polite" hidden><span class="spin"></span><span id="engine-text"></span></div>
+<div class="banner" id="banner" hidden></div>
+<main id="view"></main>
+<script src="config.js?v={{ build }}"></script>
+<script src="pages.js?v={{ build }}"></script>
+<script src="app.js?v={{ build }}"></script>
+</body>
+</html>

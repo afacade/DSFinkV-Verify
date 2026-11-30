@@ -8,7 +8,8 @@ dist/
 venv/
 .pytest_cache/
 
-# Release output (rebuilt with scripts/build_release.py)
+# Release output (rebuilt with scripts/build_release.py) and the Pages site (scripts/build_pages.py)
+site/
 windows/wheels/
 *.whl
 

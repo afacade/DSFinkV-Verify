@@ -16,9 +16,11 @@ are additional audit checks (missing closings, duplicate signature counters, clo
 | `src/dsfv/data/` | `catalog.yaml` (codes, vi / en texts), `ui.yaml` (report and dashboard labels), `schema.yaml`, `enums.yaml` |
 | `src/dsfv/report/` | renderers: HTML report, dashboard, XLSX, CSV; `sheets.py` = the findings workbook as data (XLSX and browser); Jinja templates in `templates/` |
 | `src/dsfv/web/` | the local web app (`dsfv serve`): `server.py` (stdlib HTTP server, jobs, API), `static/` (page, JS, CSS) |
+| `src/dsfv/web/browser.py`, `pages/` | the same app on **GitHub Pages**, with no server: the checker runs in the browser tab (Pyodide) |
 | `src/dsfv/exports.py` | finds every export in the input, including zips inside a zip (Google Drive downloads) |
 | `tests/` | tests (`pytest`) |
 | `windows/` | what restaurants get: launcher `DSFinV-K Check.bat`, `Install (run once).bat`, `tools/*.ps1`, README in vi / en |
+| `scripts/build_pages.py`, `.github/workflows/pages.yml` | build the GitHub Pages site into `site/` and publish it on every push to `main` |
 | `scripts/build_release.py` | builds the Windows release zip (dsfv wheel + all dependency wheels for Python 3.10–3.14) |
 | `docs/` | design and algorithm docs, code reference, field dictionary (start at `docs/README.md`) |
 
@@ -32,6 +34,18 @@ Python 3.10 or newer.
 pip install -e ".[test]"
 pytest
 ```
+
+## Use on GitHub Pages (nothing to install)
+
+The same app as `dsfv serve`, hosted as a static site. The checker (this Python package) runs **inside the
+browser tab** with [Pyodide](https://pyodide.org) in a Web Worker: files are read on the user's computer and are
+never uploaded. The first visit downloads about 30 MB (Python + cryptography from the jsDelivr CDN), later visits
+come from the browser cache. Closing or reloading the tab discards everything.
+
+- Publish: repository **Settings → Pages → Source: GitHub Actions**, then push to `main`.
+  `.github/workflows/pages.yml` runs the tests, builds `site/` and deploys it.
+- Try locally: `python scripts/build_pages.py --serve` → http://127.0.0.1:8000/
+- Details, limits and the security model: `docs/output/pages.md`.
 
 ## Use in the browser
 

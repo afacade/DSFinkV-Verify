@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- **GitHub Pages build**: the browser app with no server and nothing to install. Pyodide runs the `dsfv` package
+  in a Web Worker (`src/dsfv/web/browser.py`, `pages/`); files are read in place (WORKERFS) and never uploaded;
+  downloads and report pages are blob URLs. Same page and `app.js` as `dsfv serve` (a transport hook), same JSON.
+  `scripts/build_pages.py` builds `site/`; `.github/workflows/pages.yml` tests, builds and deploys on push to main.
+- `ui.yaml`: `pages_*` texts (vi / en) that replace upload wording on the Pages build, plus engine-loading texts.
+- `server.py`: `App._notify` hook on progress and state changes (no-op for `dsfv serve`).
+- Tests: `test_browser.py`.
+
 ## 0.3.0 — 27 Nov 2026
 - **Browser app** `dsfv serve` (Windows: double-click *DSFinV-K Check*): upload a zip or a folder (button or drag
   and drop), see what was uploaded and every export found in it with live progress, then per export a
