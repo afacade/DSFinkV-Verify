@@ -34,12 +34,13 @@ class Export:
     inner_path: str | None = None
     n_files: int = 0
     size: int = 0
+    upload: str | None = None  # several zips uploaded together: the uploaded file this export came from
 
 
 @dataclass
 class Skipped:
     path: str
-    reason: str                # nested | encrypted | too_large | corrupt | no_dsfinvk
+    reason: str                # nested | encrypted | too_large | corrupt | no_dsfinvk | no_export
 
 
 @dataclass
@@ -56,7 +57,7 @@ class Discovery:
         if inner:
             out.append((9908, (str(len(inner)), ", ".join(e.name for e in inner))))
         for s in self.skipped:
-            if s.reason != "no_dsfinvk":
+            if s.reason not in ("no_dsfinvk", "no_export"):
                 out.append((9511, (s.path, f"@arch_{s.reason}")))
         return out
 
@@ -186,9 +187,55 @@ def discover(path: str) -> Discovery:
     return d
 
 
+@dataclass
+class MultiDiscovery:
+    """Several archives uploaded together (the browser app's "choose zip files"). Each one is discovered on its
+    own, exactly as if it had been uploaded alone, so a Google Drive zip of zips still works among them; an
+    archive without any export is listed as skipped (no_export) instead of failing the others."""
+    label: str
+    parts: list = field(default_factory=list)       # Discovery per archive that held exports
+    exports: list = field(default_factory=list)
+    skipped: list = field(default_factory=list)
+
+    def notes(self, export: Export) -> list:
+        for d in self.parts:
+            if any(e is export for e in d.exports):
+                return d.notes(export)
+        return []
+
+    def cleanup(self):
+        for d in self.parts:
+            d.cleanup()
+
+
+def discover_many(paths: list, label: str = "") -> MultiDiscovery:
+    """discover() for each path. Raises InputError when none of them holds an export."""
+    md = MultiDiscovery(label=label)
+    errors = []
+    for path in sorted(paths, key=lambda p: os.path.basename(p).lower()):
+        name = os.path.basename(path)
+        try:
+            d = discover(path)
+        except InputError as e:
+            md.skipped.append(Skipped(name, "no_export"))
+            errors.append(f"{name}: {str(e).splitlines()[0]}")
+            continue
+        for e in d.exports:
+            e.upload = name
+        for s in d.skipped:
+            md.skipped.append(Skipped(f"{name} › {s.path}", s.reason))
+        md.parts.append(d)
+        md.exports.extend(d.exports)
+    if not md.exports:
+        raise InputError("No DSFinV-K export found in any of the uploaded files / "
+                         "Không tìm thấy bản xuất DSFinV-K trong tệp nào đã tải lên:\n" + "\n".join(errors))
+    return md
+
+
 REASON_TEXT = {"nested": "nested too deep / lồng quá sâu", "encrypted": "password protected / có mật khẩu",
                "too_large": "too large / quá lớn", "corrupt": "corrupt / bị hỏng",
-               "no_dsfinvk": "no DSFinV-K files / không có tệp DSFinV-K"}
+               "no_dsfinvk": "no DSFinV-K files / không có tệp DSFinV-K",
+               "no_export": "no DSFinV-K export / không có bản xuất DSFinV-K"}
 
 
 def _nothing_found(label: str, root: Source, skipped: list) -> str:

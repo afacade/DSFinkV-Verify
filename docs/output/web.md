@@ -14,15 +14,21 @@ own PC**, for the owner and the team. A shared server (option 2) is not built.
 | Dependencies | none new: stdlib `http.server` (ThreadingHTTPServer), Jinja2 for the page, vanilla JS (no build step) |
 
 ## Screens
-1. **Upload** — drop zone for a `.zip` / `.tar` or a folder, plus *Choose zip file* / *Choose folder*
-   (`webkitdirectory`; drag and drop of folders reads entries with `webkitGetAsEntry`). Before anything is sent the
-   page shows what was selected: ZIP or folder, name, number of files, size. Options: business name for the
+1. **Upload** — drop zone for one or more `.zip` / `.tar` files or a folder, plus *Choose zip files* (multiple) /
+   *Choose folder* (`webkitdirectory`; drag and drop of folders reads entries with `webkitGetAsEntry`). With zips
+   selected, *+ Add zip files* adds more (same file twice is ignored, a second file with the same name gets
+   " (2)"); several zips are listed one per line with ✕ to remove. Zips and a folder cannot be mixed. Before
+   anything is sent the page shows what was selected: ZIP(s) or folder, name, number of files, size. Options: business name for the
    reports (optional), check profile (full / lenient / quick). Privacy note.
 2. **Check** — the uploaded zip or folder stays on top (name, kind, files, size, name, profile, state). Below it
    *Exports found (n)*: each export with where it came from ("the upload itself" or "inside <zip>"), files, size,
    and live progress (reading, checks, signatures n / total, reports), then its verdict, period, closings,
-   receipts, errors, warnings and time. Archives that were not used are listed with the reason (9511).
-3. **Results**, per export (tabs when there are several):
+   receipts, errors, warnings and time. Archives that were not used are listed with the reason (9511). With more
+   than one export the list is **grouped by year**: a year header (large year, number of exports, summed
+   closings / receipts / errors / warnings, worst light, *Results ↓* to jump to that year).
+3. **Results**, per export (tabs when there are several). With exports from more than one year a *By year* row
+   (All years · 2022 · 2023 …, each with count and worst-light dot) filters the export tabs; under *All years* the
+   tabs are grouped by year. A job opens on the first export of the earliest year.
    - **Dashboard** — the same page as `dashboard_*.html`, in an iframe sized to its content (served with its own CSP: no network). *Open the
      full report* opens the HTML report in a new tab.
    - **Findings** — the Excel workbook on the page. Sheet list on the left (Summary, one sheet per code with
@@ -37,6 +43,15 @@ own PC**, for the owner and the team. A shared server (option 2) is not built.
 
 Routing is in the URL hash (`#/job/<id>/<export>/<tab>/<sheet>`), so back / forward and reload work while the
 server runs.
+
+## Several zips and years (added 2 Dec 2026)
+- Job kind `zips`: every uploaded file is passed to `exports.discover_many()`, which runs `discover()` on each on
+  its own (so each zip behaves as if uploaded alone, zips inside it included) and merges the exports. A file with
+  no export becomes `Skipped(name, "no_export")`; only if none has an export does the job fail, naming each file.
+  Each export has `upload` = the uploaded file name; the page shows "DSFinK_2022.zip" or "inside drive.zip".
+- Year of an export (page only, `yearOf` in app.js): the years of `summary.period` (`2022`, or `2022–2023` when it
+  spans years); before the check, the first year in the export's name (`2022`, `2022-01-01`, `20220101`); else
+  "Year not known yet", listed last. The chosen year is kept in memory, not in the URL.
 
 ## One workbook definition
 `report/sheets.py: build_sheets(view)` returns the workbook as data (sheets → tables → columns + typed cells:
@@ -75,7 +90,9 @@ the quick check without the browser (`tools/run_check.ps1`, reports in `Reports/
 free port is used and printed.
 
 ## Tests
-- `tests/test_web.py` — over real HTTP: host check, token rules (header vs. `?t=`), bad requests return 4xx,
+- `tests/test_web.py` — over real HTTP: several zips in one job (a plain export, a Drive zip of zips and a zip
+  without an export; exports from 2022, 2023, 2024 with their upload name; the empty zip listed as `no_export`),
+  several zips none usable (job fails naming each), host check, token rules (header vs. `?t=`), bad requests return 4xx,
   upload paths stay inside the job folder, zip-of-zips flow (2 exports, sheets, dashboard, report, file and zip
   download, delete), folder upload flow (one PUT per file), nothing found → job failed with the bilingual message.
 - Browser (Playwright, not in the suite): upload, progress, dashboard, findings summary, code sheet, search,

@@ -243,3 +243,54 @@ def test_nothing_found_fails_cleanly(client):
     job = _wait(client, jid)
     assert job["state"] == "failed" and "No DSFinV-K files" in job["error"]
     client.req("DELETE", f"/api/jobs/{jid}")
+
+
+def test_several_zips_flow(client, server, tmp_path):
+    """'Choose zip files' with several: each zip is discovered on its own (a Drive zip of zips among them still
+    works), a zip without an export is listed instead of failing the job, and every export says which upload it
+    came from and its period, which the page groups by year."""
+    from datetime import date
+    folders = {}
+    for year in (2022, 2023, 2024):
+        f = tmp_path / str(year)
+        generate(str(f), days=2, receipts_per_day=2, seed=year, start=date(year, 3, 1))
+        folders[year] = str(f)
+    drive = io.BytesIO()
+    with zipfile.ZipFile(drive, "w") as z:
+        z.writestr("Kasse_2023.zip", _zip(folders[2023]))
+        z.writestr("Kasse_2024.zip", _zip(folders[2024]))
+    junk = io.BytesIO()
+    with zipfile.ZipFile(junk, "w") as z:
+        z.writestr("photos/a.jpg", b"x")
+    st, job = client.json("POST", "/api/jobs", {"kind": "zips", "label": "3 zip files", "profile": "quick"})
+    assert st == 201
+    jid = job["id"]
+    for name, body in (("DSFinK_2022.zip", _zip(folders[2022])), ("drive-download.zip", drive.getvalue()),
+                       ("photos.zip", junk.getvalue())):
+        assert client.json("PUT", f"/api/jobs/{jid}/files?path={name}", body)[0] == 200
+    client.json("POST", f"/api/jobs/{jid}/start")
+    job = _wait(client, jid)
+    assert job["state"] == "done", job
+    got = sorted((e["name"], e["upload"], e["origin"], e["summary"]["period"]["from"][:4]) for e in job["exports"])
+    assert got == [("DSFinK_2022", "DSFinK_2022.zip", "input", "2022"),
+                   ("Kasse_2023", "drive-download.zip", "inner", "2023"),
+                   ("Kasse_2024", "drive-download.zip", "inner", "2024")]
+    assert {"path": "photos.zip", "reason": "no_export"} in job["skipped"]
+    assert [e["idx"] for e in job["exports"]] == [0, 1, 2]
+    assert client.json("GET", f"/api/jobs/{jid}/exports/2/sheets?lang=de")[0] == 200
+    assert not os.path.exists(server[0].jobs[jid].files_dir)
+    client.req("DELETE", f"/api/jobs/{jid}")
+
+
+def test_several_zips_none_usable(client):
+    st, job = client.json("POST", "/api/jobs", {"kind": "zips", "label": "2 zip files"})
+    jid = job["id"]
+    for name in ("a.zip", "b.zip"):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("readme.txt", b"x")
+        client.json("PUT", f"/api/jobs/{jid}/files?path={name}", buf.getvalue())
+    client.json("POST", f"/api/jobs/{jid}/start")
+    job = _wait(client, jid)
+    assert job["state"] == "failed" and "a.zip" in job["error"] and "b.zip" in job["error"]
+    client.req("DELETE", f"/api/jobs/{jid}")

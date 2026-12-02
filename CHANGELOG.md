@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Several zip files in one check, results by year** (`dsfv serve` and Pages). *Choose zip files* takes several
+  at once, *+ Add zip files* adds more, and several zips can be dropped together; each is listed and can be removed
+  before the check. Each zip is checked as if uploaded alone (`exports.discover_many`), so a Google Drive zip of
+  zips works among them; a zip with no export is listed under "Archives not used" (`no_export`) instead of failing
+  the others. The job kind is `zips`; every export carries `upload` (the zip it came from). The page groups exports
+  by the year of their period (before the check: the year in the export's name; an export over two years is its own
+  group "2022–2023"): a year header with totals (closings, receipts, errors, warnings) and the worst light, and in
+  the results a *By year* row (All years / 2022 / 2023 …) that filters the export tabs, which are grouped by year
+  too. A job opens on the earliest year. `ui.yaml`: `web.kind_zips`, `zips_label`, `add_more`, `reason_no_export`,
+  `by_year`, `all_years`, `year_unknown`, `exports_n`, `exports_1`, `year_totals`; changed `upload_sub`,
+  `drop_here`, `choose_zip`, `one_at_a_time`.
 - **TSE errors are Medium risk**: every code in the areas TSE signatures and Certificates is risk M at most (was
   High for 511, 512, 514–517, 524, 525, 528, 600, 601, 9004, 9007, 9009). They usually come from the POS export
   (e.g. CUKCUK), so TSE problems alone now give a yellow light, not red.

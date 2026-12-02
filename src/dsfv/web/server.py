@@ -12,7 +12,8 @@ Security for a local server:
 - uploaded paths are cleaned so nothing can be written outside the job folder.
 
 API (all JSON unless noted):
-  POST   /api/jobs                               {kind: zip|folder, label, profile, name}  → job
+  POST   /api/jobs                               {kind: zip|zips|folder, label, profile, name}  → job
+                                                 (zips: several archives, each checked as if uploaded alone)
   PUT    /api/jobs/{id}/files?path=…             raw file body (streamed to disk)
   POST   /api/jobs/{id}/start                    → job (queued)
   GET    /api/jobs                               → [job summary, …]
@@ -70,6 +71,7 @@ class ExportState:
         self.name = ex.name
         self.origin = ex.origin
         self.inner_path = ex.inner_path
+        self.upload = getattr(ex, "upload", None)
         self.n_files = ex.n_files
         self.size = ex.size
         self.state = "queued"          # queued | running | done | failed
@@ -120,6 +122,7 @@ class ExportState:
 
     def to_dict(self):
         return {"idx": self.idx, "name": self.name, "origin": self.origin, "inner_path": self.inner_path,
+                "upload": self.upload,
                 "n_files": self.n_files, "size": self.size, "state": self.state, "stage": self.stage,
                 "done": self.done, "total": self.total, "error": self.error, "seconds": self.seconds,
                 "files": self.files, "summary": self.summary() if self.state == "done" else None}
@@ -131,7 +134,7 @@ class Job:
         self.dir = os.path.join(root, jid)
         self.files_dir = os.path.join(self.dir, "upload")
         os.makedirs(self.files_dir)
-        self.kind = kind               # zip | folder
+        self.kind = kind               # zip | zips | folder
         self.label = label             # the zip's file name or the folder's name, as the user picked it
         self.profile = profile
         self.name = name
@@ -173,8 +176,8 @@ class App:
 
     # ------------------------------------------------------------------ job lifecycle
     def new_job(self, kind, label, profile, name):
-        if kind not in ("zip", "folder"):
-            raise ValueError("kind must be zip or folder")
+        if kind not in ("zip", "zips", "folder"):
+            raise ValueError("kind must be zip, zips or folder")
         if profile not in ("full", "lenient", "quick"):
             raise ValueError("unknown profile")
         jid = secrets.token_hex(6)
@@ -211,6 +214,8 @@ class App:
 
     def input_path(self, job):
         top = sorted(os.listdir(job.files_dir))
+        if job.kind == "zips":          # several archives: every uploaded file, each discovered on its own
+            return [os.path.join(job.files_dir, n) for n in top if os.path.isfile(os.path.join(job.files_dir, n))]
         if job.kind == "zip":
             files = [os.path.join(job.files_dir, n) for n in top if os.path.isfile(os.path.join(job.files_dir, n))]
             if len(files) == 1:
@@ -234,12 +239,13 @@ class App:
 
     def _run(self, job):
         from ..engine import run_check
-        from ..exports import discover
+        from ..exports import discover, discover_many
         from ..report import render_all
         from ..source import InputError
         job.state = "discovering"
         try:
-            d = discover(self.input_path(job))
+            path = self.input_path(job)
+            d = discover_many(path, job.label) if isinstance(path, list) else discover(path)
         except (InputError, OSError) as e:
             job.state = "failed"
             job.error = str(e)

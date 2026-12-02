@@ -277,3 +277,34 @@ iframe.dash{display:block;width:100%;border:0;min-height:400px;background:var(--
 #results>.kicker{border-top:2px solid var(--rule);padding-top:14px}
 .mitem .tag{min-width:40px;height:22px;font-size:10px}
 .mitem .tag.folder{min-width:30px;width:30px;height:20px;margin-top:4px}
+
+/* ---------------------------------------------------------------- several zips; exports grouped by year */
+.ziplist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-top:0;max-height:264px;overflow:auto}
+.ziplist li{display:flex;align-items:center;gap:12px;padding:6px 10px 6px 16px;border-top:1px solid var(--line)}
+.ziplist .tag{min-width:36px;height:20px;font-size:10px}
+.ziplist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ziplist .x{border:0;background:transparent;width:28px;height:28px;cursor:pointer;color:var(--ink-2);font-size:13px}
+.ziplist .x:hover{color:var(--signal);background:var(--wash)}
+.yeargroup{margin-top:20px}
+.yeargroup+.yeargroup{margin-top:32px}
+.yearhead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:0 0 10px;border-bottom:2px solid var(--rule);
+ border-left:6px solid var(--nc);padding-left:14px}
+.yearhead.l-red{border-left-color:var(--err)} .yearhead.l-yellow{border-left-color:var(--warn)} .yearhead.l-green{border-left-color:var(--ok)}
+.yearhead .yr{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.yearhead .ys{flex:1;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--ink-2)}
+.yearhead .ys b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.yeargroup .exp{padding-left:20px}
+.years{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+.years .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-right:6px}
+.ychip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:0;cursor:pointer;
+ background:transparent;box-shadow:inset 0 0 0 1px var(--ink);font-size:14px}
+.ychip b{font-weight:700;font-variant-numeric:tabular-nums}
+.ychip .ct{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ychip:hover{background:var(--wash)}
+.ychip.on{background:var(--ink);color:var(--paper)} .ychip.on .ct{color:var(--ink-3)}
+.ychip .dot{width:10px;height:10px;flex:none;background:var(--nc)}
+.ychip .dot.l-red{background:var(--err)} .ychip .dot.l-yellow{background:var(--warn)} .ychip .dot.l-green{background:var(--ok)}
+.etabs .egroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding:8px 0;border-top:1px solid var(--line)}
+.etabs .egroup:first-child{border-top:0;padding-top:0}
+.etabs .eyear{min-width:84px;font-size:18px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.yearhead .yr{font-size:26px}.etabs .eyear{width:100%}}

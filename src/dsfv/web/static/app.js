@@ -34,7 +34,10 @@
   const $ = (id) => document.getElementById(id);
   // design system: a file-type tag (ZIP, XLSX, …) or a folder glyph instead of emoji; numbered section labels
   const tag = (text) => h("span", { class: "tag", text });
-  const kindTag = (kind) => (kind === "zip" ? tag("ZIP") : h("span", { class: "tag folder", "aria-hidden": "true" }));
+  const kindTag = (kind) => (kind === "zip" || kind === "zips" ? tag("ZIP") : h("span", { class: "tag folder", "aria-hidden": "true" }));
+  const kindText = (kind) => S()["kind_" + kind] || kind;
+  // several zips: the label is "3 zip files" in the language shown now, not the one used when uploading
+  const jobLabel = (job, n) => (job.kind === "zips" ? fill(S().zips_label, { n: fmtInt(n ?? job.n_files) }) : job.label);
   const kicker = (n, ...label) => h("div", { class: "kicker" }, h("span", { class: "kn", text: n }), h("span", {}, ...label));
 
   // ------------------------------------------------------------------ formatting
@@ -104,7 +107,8 @@
   }
 
   // ------------------------------------------------------------------ state
-  let selection = null;            // {kind, label, files: [{file, path}], size}
+  let selection = null;            // {kind: zip|zips|folder, label, files: [{file, path}], size}
+  const yearSel = {};              // jobId -> selected year group in the results ("all" or a year key)
   let selError = "";
   const pending = {};              // jobId -> {done, total, error}
   const sheetCache = {};           // job/exp/lang -> {sheets, summary}
@@ -163,7 +167,7 @@
       const t = new Date(j.created * 1000).toLocaleTimeString({ vi: "vi-VN", de: "de-DE" }[lang] || "en-GB", { hour: "2-digit", minute: "2-digit" });
       p.append(h("a", { class: "mitem" + (current.job === j.id ? " on" : ""), href: "#/job/" + j.id },
         kindTag(j.kind),
-        h("span", { class: "t" }, h("b", { text: j.label }),
+        h("span", { class: "t" }, h("b", { text: jobLabel(j) }),
           h("span", { text: `${t} · ${fmtSize(j.size)} · ${j.n_exports ? j.n_exports + " export(s)" : ""}` })),
         worst ? lightPill(worst, "") : stateBadge(j.state)));
     }
@@ -173,7 +177,7 @@
   window.addEventListener("hashchange", () => route(false));
   function parseHash() {
     const p = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    if (p[0] === "job" && p[1]) return { route: "job", job: p[1], exp: Number(p[2] || 0), tab: p[3] || "dashboard", sheet: p[4] || "summary" };
+    if (p[0] === "job" && p[1]) return { route: "job", job: p[1], exp: p[2] ? Number(p[2]) : null, tab: p[3] || "dashboard", sheet: p[4] || "summary" };
     return { route: "new" };
   }
   function go(r) {
@@ -197,6 +201,28 @@
 
   // ------------------------------------------------------------------ upload view
   const isArchive = (n) => /\.(zip|tar|tgz|tar\.gz)$/i.test(n);
+  // one or more archives; added to the archives already selected (a folder selection is replaced)
+  function addArchives(fs) {
+    fs = [...fs];
+    if (!fs.length) return;
+    if (!fs.every((f) => isArchive(f.name))) return setSelection(selection, S().not_archive);
+    const files = selection && selection.kind !== "folder" ? [...selection.files] : [];
+    const taken = new Set(files.map((x) => x.path.toLowerCase()));
+    for (const f of fs) {
+      if (files.some((x) => x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified)) continue;
+      let path = f.name;
+      for (let i = 2; taken.has(path.toLowerCase()); i++) path = f.name.replace(/(\.(tar\.gz|[^.]+))$/i, ` (${i})$1`);
+      taken.add(path.toLowerCase());
+      files.push({ file: f, path });
+    }
+    setSelection(archiveSelection(files));
+  }
+  function archiveSelection(files) {
+    if (!files.length) return null;
+    const many = files.length > 1;
+    return { kind: many ? "zips" : "zip", label: many ? fill(S().zips_label, { n: fmtInt(files.length) }) : files[0].path,
+      files, size: files.reduce((a, x) => a + x.file.size, 0) };
+  }
   function setSelection(sel, err) {
     selection = sel;
     selError = err || "";
@@ -205,11 +231,8 @@
   function renderUpload() {
     renderChrome();
     const v = $("view");
-    const zipIn = h("input", { type: "file", accept: ".zip,.tar,.tgz,.gz", hidden: true, onchange: (e) => {
-      const f = e.target.files[0];
-      if (f) setSelection(isArchive(f.name) ? { kind: "zip", label: f.name, files: [{ file: f, path: f.name }], size: f.size } : null,
-        isArchive(f.name) ? "" : S().not_archive);
-    } });
+    const zipIn = h("input", { type: "file", accept: ".zip,.tar,.tgz,.gz", hidden: true, multiple: true,
+      onchange: (e) => addArchives(e.target.files) });
     const dirIn = h("input", { type: "file", hidden: true, multiple: true, onchange: (e) => {
       const fs = [...e.target.files];
       if (!fs.length) return;
@@ -232,12 +255,19 @@
 
     let sel = null;
     if (selection) {
-      sel = h("div", { class: "selected" },
-        kindTag(selection.kind),
-        h("div", { class: "t" }, h("div", { class: "small muted", text: S().selected + " · " + (selection.kind === "zip" ? S().kind_zip : S().kind_folder) }),
-          h("b", { text: selection.label }),
-          h("span", { class: "small muted", text: `${filesText(selection.files.length)} · ${fmtSize(selection.size)}` })),
-        h("button", { class: "btn ghost small", onclick: () => setSelection(null) }, S().clear));
+      const zips = selection.kind !== "folder";
+      sel = h("div", {},
+        h("div", { class: "selected" },
+          kindTag(selection.kind),
+          h("div", { class: "t" }, h("div", { class: "small muted", text: S().selected + " · " + kindText(selection.kind) }),
+            h("b", { text: jobLabel(selection, selection.files.length) }),
+            h("span", { class: "small muted", text: `${filesText(selection.files.length)} · ${fmtSize(selection.size)}` })),
+          zips ? h("button", { class: "btn ghost small", onclick: () => zipIn.click() }, S().add_more) : null,
+          h("button", { class: "btn ghost small", onclick: () => setSelection(null) }, S().clear)),
+        selection.kind === "zips" ? h("ul", { class: "ziplist" }, selection.files.map((x, i) => h("li", {},
+          tag("ZIP"), h("span", { class: "nm", text: x.path }), h("span", { class: "small muted", text: fmtSize(x.file.size) }),
+          h("button", { class: "x", title: S().clear, "aria-label": `${S().clear}: ${x.path}`,
+            onclick: () => setSelection(archiveSelection(selection.files.filter((_, j) => j !== i))) }, "✕")))) : null);
     }
     const name = h("input", { id: "opt-name", placeholder: S().name_ph, maxlength: "120" });
     const prof = h("select", { id: "opt-profile" },
@@ -260,13 +290,11 @@
     const items = [...dt.items].filter((i) => i.kind === "file");
     const entries = items.map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
     const files = [...dt.files];
-    if (entries.length > 1 || (!entries.length && files.length !== 1)) return setSelection(null, S().one_at_a_time);
-    const en = entries[0];
-    if (!en || en.isFile) {
-      const f = files[0];
-      if (!f || !isArchive(f.name)) return setSelection(null, S().not_archive);
-      return setSelection({ kind: "zip", label: f.name, files: [{ file: f, path: f.name }], size: f.size });
-    }
+    if (!files.length) return;
+    const dirs = entries.filter((en) => en.isDirectory);
+    if (!dirs.length) return addArchives(files);              // one or more zip files
+    if (entries.length > 1) return setSelection(selection, S().one_at_a_time);
+    const en = dirs[0];
     const out = [];
     walk(en, en.name, out).then(() => setSelection({ kind: "folder", label: en.name, files: out,
       size: out.reduce((a, x) => a + x.file.size, 0) }), (err) => setSelection(null, String(err)));
@@ -290,6 +318,7 @@
       job = await api("POST", "/api/jobs", { kind: sel.kind, label: sel.label, profile, name });
     } catch (e) { return setSelection(sel, `${S().error}: ${e.message}`); }
     pending[job.id] = { done: 0, total: sel.size, files: sel.files.length };
+    yearSel[job.id] = "all";
     selection = null;
     location.hash = "#/job/" + job.id;
     try {
@@ -353,7 +382,7 @@
     const head = h("div", { class: "uphead" },
       kindTag(job.kind),
       h("div", { class: "t" },
-        h("b", { text: job.label }),
+        h("b", { text: jobLabel(job, p ? p.files : job.n_files) }),
         h("div", { class: "small muted", text: [filesText(p ? p.files : job.n_files), fmtSize(p ? p.total : job.size),
           job.name ? "“" + job.name + "”" : null, S()["profile_" + job.profile]].filter(Boolean).join(" · ") })),
       h("div", { style: "display:flex;gap:8px;align-items:center" },
@@ -363,7 +392,7 @@
           await refreshJobs();
           location.hash = "#/new";
         } }, S().delete)));
-    const parts = [kicker("02", S().uploaded_title + " · " + (job.kind === "zip" ? S().kind_zip : S().kind_folder)), head];
+    const parts = [kicker("02", S().uploaded_title + " · " + kindText(job.kind)), head];
     if (p && !p.error) {
       parts.push(h("div", { class: "bar" }, h("i", { id: "upbar", style: "width:0%" })), h("div", { class: "small muted", id: "uptext" }));
     }
@@ -371,7 +400,10 @@
     if (job.error && job.state === "failed") parts.push(h("pre", { class: "err", style: "white-space:pre-wrap;margin:12px 0 0", text: job.error }));
     if (job.exports.length) {
       const list = h("div", { class: "exports" }, h("h2", { style: "margin:12px 0 4px", text: S().exports_found + ` (${job.exports.length})` }));
-      for (const e of job.exports) list.append(exportRow(job, e));
+      const groups = yearGroups(job.exports);
+      if (job.exports.length > 1) {
+        for (const g of groups) list.append(h("section", { class: "yeargroup" }, yearHead(job, g), g.items.map((e) => exportRow(job, e))));
+      } else for (const e of job.exports) list.append(exportRow(job, e));
       parts.push(list);
     }
     if (job.skipped.filter((s) => s.reason !== "no_dsfinvk").length) {
@@ -381,8 +413,59 @@
     c.replaceChildren(...parts);
     if (p) updateUploadBar(job.id);
   }
+  // ------------------------------------------------------------------ years: exports grouped by the year of their period
+  // The period is known once an export is checked; until then the year is read from the export's name
+  // (DSFinK_2022-01-01_2022-12-31, Export_20230101 …). An export over several years is its own group ("2022–2023").
+  function yearOf(e) {
+    const p = e.summary && e.summary.period;
+    if (p && p.from) {
+      const a = p.from.slice(0, 4), b = (p.to || p.from).slice(0, 4);
+      return a === b ? a : `${a}–${b}`;
+    }
+    const m = String(e.name || "").match(/(?:^|\D)((?:19|20)\d\d)(?:[-_.]?[01]\d[-_.]?[0-3]\d)?(?=\D|$)/);
+    return m ? m[1] : "?";
+  }
+  function yearGroups(exports) {
+    const by = new Map();
+    for (const e of exports) {
+      const k = yearOf(e);
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(e);
+    }
+    return [...by.entries()].map(([key, items]) => ({ key, items }))
+      .sort((a, b) => (a.key === "?") - (b.key === "?") || a.key.localeCompare(b.key));
+  }
+  const yearLabel = (k) => (k === "?" ? S().year_unknown : k);
+  const worstLight = (items) => ["red", "yellow", "green", "grey"].find((l) => items.some((e) => e.summary && e.summary.overall === l));
+  function yearHead(job, g) {
+    const done = g.items.filter((e) => e.state === "done");
+    const sum = (k) => done.reduce((a, e) => a + (e.summary[k] || 0), 0);
+    const worst = worstLight(done);
+    const n = g.items.length === 1 ? S().exports_1 : fill(S().exports_n, { n: fmtInt(g.items.length) });
+    const canPick = done.length > 0 && yearGroups(job.exports).length > 1;
+    return h("div", { class: "yearhead" + (worst ? " l-" + worst : "") },
+      h("div", { class: "yr", text: yearLabel(g.key) }),
+      h("div", { class: "ys" },
+        h("span", { text: n + (done.length && done.length < g.items.length ? " · " + fill(S().year_totals, { n: fmtInt(done.length) }) : "") }),
+        done.length ? h("span", {}, S().closings + ": ", h("b", { text: fmtInt(sum("closings")) })) : null,
+        done.length ? h("span", {}, S().receipts + ": ", h("b", { text: fmtInt(sum("receipts")) })) : null,
+        done.length ? h("span", {}, S().errors + ": ", h("b", { text: fmtInt(sum("errors")) })) : null,
+        done.length ? h("span", {}, S().warnings + ": ", h("b", { text: fmtInt(sum("warnings")) })) : null),
+      worst ? lightPill(worst) : null,
+      canPick ? h("button", { class: "btn ghost small", onclick: () => pickYear(job, g.key, true) }, S().results + " " + ARROW) : null);
+  }
+  function pickYear(job, key, scroll) {
+    yearSel[job.id] = key;
+    const first = key === "all" ? null : job.exports.find((e) => e.state === "done" && yearOf(e) === key);
+    if (first && first.idx !== current.exp) go({ job: job.id, exp: first.idx, tab: current.tab });
+    else renderResults(job);
+    if (scroll) setTimeout(() => { const r = $("results"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+  }
+
   function exportRow(job, e) {
-    const where = e.origin === "inner" ? fill(S().inside, { name: job.label }) : S().from_input;
+    const where = e.upload
+      ? (e.origin === "inner" ? fill(S().inside, { name: e.upload }) : e.upload)
+      : e.origin === "inner" ? fill(S().inside, { name: job.label }) : S().from_input;
     let right;
     if (e.state === "done") {
       const s = e.summary;
@@ -416,15 +499,39 @@
     const box = $("results");
     const done = job.exports.filter((e) => e.state === "done");
     if (!done.length) { box.replaceChildren(); return; }
-    let exp = job.exports[current.exp] && job.exports[current.exp].state === "done" ? current.exp : done[0].idx;
+    // no export in the URL yet: the first checked one of the earliest year
+    const first = yearGroups(done)[0].items[0].idx;
+    let exp = current.exp !== null && job.exports[current.exp] && job.exports[current.exp].state === "done" ? current.exp : first;
     if (exp !== current.exp) current.exp = exp;
     const e = job.exports[exp];
     const parts = [kicker("03", S().results)];
     if (job.exports.length > 1) {
-      parts.push(h("div", { class: "etabs" }, job.exports.map((x) => h("button", {
+      const groups = yearGroups(job.exports);
+      let ysel = yearSel[job.id] || "all";
+      if (ysel !== "all" && !groups.some((g) => g.key === ysel)) ysel = "all";
+      if (ysel !== "all" && yearOf(e) !== ysel) ysel = "all";    // e.g. the user opened another export by URL
+      yearSel[job.id] = ysel;
+      if (groups.length > 1) {
+        const chip = (key, label, items) => {
+          const worst = worstLight(items.filter((x) => x.state === "done"));
+          return h("button", { class: "ychip" + (ysel === key ? " on" : ""), "aria-pressed": String(ysel === key),
+            onclick: () => pickYear(job, key, false) },
+          worst ? h("span", { class: "dot l-" + worst, "aria-hidden": "true" }) : null,
+          h("b", { text: label }), h("span", { class: "ct", text: fmtInt(items.length) }));
+        };
+        parts.push(h("div", { class: "years", role: "group", "aria-label": S().by_year },
+          h("span", { class: "lbl", text: S().by_year }),
+          chip("all", S().all_years, job.exports),
+          groups.map((g) => chip(g.key, yearLabel(g.key), g.items))));
+      }
+      const tabBtn = (x) => h("button", {
         class: "etab" + (x.idx === exp ? " on" : ""), disabled: x.state !== "done",
         onclick: () => go({ job: job.id, exp: x.idx, tab: current.tab }),
-      }, x.summary ? lightPill(x.summary.overall, "") : null, x.name))));
+      }, x.summary ? lightPill(x.summary.overall, "") : null, x.name);
+      const shown = groups.filter((g) => ysel === "all" || g.key === ysel);
+      parts.push(h("div", { class: "etabs" }, shown.map((g) => (groups.length > 1
+        ? h("div", { class: "egroup" }, h("span", { class: "eyear", text: yearLabel(g.key) }), g.items.map(tabBtn))
+        : g.items.map(tabBtn)))));
     }
     const tabs = ["dashboard", "findings", "downloads"];
     const reportPath = `/api/jobs/${job.id}/exports/${exp}/report?lang=${lang}`;
